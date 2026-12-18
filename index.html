@@ -679,9 +679,12 @@
     // SPRITES EM FAIXA ÚNICA (1 LINHA) + POSE QUANDO PARADO + REMOÇÃO DE FUNDO
     // ==========================================================================
     const CHARACTER_RENDER_HEIGHT = {
-      janino: 252,
-      hellem: 248
+      janino: 152,
+      hellem: 148
     };
+
+    // Ajuste de zoom do cenário do bar (< 1 afasta o zoom)
+    const BAR_ZOOM_OUT = 0.94;
 
     const IDLE_POSE_DELAY = 2.4;
 
@@ -1190,7 +1193,7 @@
 
       state.width = rect.width;
       state.height = rect.height;
-      const groundRatio = state.currentScene === 0 ? 0.84 : 0.79;
+      const groundRatio = state.currentScene === 0 ? 0.94 : 0.88;
       state.groundY = Math.max(230, Math.floor(rect.height * groundRatio));
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1223,14 +1226,17 @@
       const h = state.height;
       const gy = state.groundY;
 
+      pxRect(0, 0, w, h, '#2b1810');
+
       if (barBgImage.loaded && barBgImage.img) {
         ctx.imageSmoothingEnabled = false;
         const img = barBgImage.img;
-        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const baseScale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+        const scale = baseScale * BAR_ZOOM_OUT;
         const dw = img.naturalWidth * scale;
         const dh = img.naturalHeight * scale;
         const dx = (w - dw) / 2;
-        const dy = (h - dh) / 2;
+        const dy = Math.max(0, (h - dh) / 2);
         ctx.drawImage(img, dx, dy, dw, dh);
       } else {
         pxRect(0, 0, w, gy, '#3b2316');
@@ -1433,8 +1439,6 @@
     function drawCharacters() {
       const p = state.player;
       const pt = state.partner;
-      const pH = getCharacterHeight(state.selectedHero);
-      const ptH = getCharacterHeight(state.partnerHero);
 
       drawSpriteCharacter(state.partnerHero, pt.x, pt.y, pt.facing, pt.animState, pt.frameIndex);
 
