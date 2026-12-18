@@ -241,7 +241,7 @@
           </div>
 
           <div class="bg-[#f7ead4] border-2 border-[#d4b483] rounded-xl p-3 text-center text-xs text-[#5c4230]">
-            🍻 <strong>Encontro no Bar</strong> ➔ 🌴 <strong>Viagens</strong> ➔ 💍 <strong>O Pedido</strong> ➔ 💒 <strong>Casamento &amp; RSVP</strong>
+            🍻 <strong>Encontro no Bar</strong> ➔ 🏡 <strong>Reforma do Apê</strong> ➔ 💍 <strong>O Pedido</strong> ➔ 💒 <strong>Casamento &amp; RSVP</strong>
           </div>
         </div>
       </div>
@@ -312,6 +312,51 @@
             class="pixel-btn bg-[#8ac926] text-[#1f2910] font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl"
           >
             SEGUIR JUNTOS ▶
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAIXINHA DE DIÁLOGO SEQUENCIAL (TRANSIÇÃO ENTRE CENÁRIOS) -->
+    <div
+      id="dialogueModal"
+      class="hidden fixed inset-x-0 bottom-20 sm:bottom-24 z-30 flex justify-center px-3 sm:px-6 pointer-events-none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dlgSpeaker"
+    >
+      <div class="animate-pop pointer-events-auto w-full max-w-2xl bg-[#fff8eb] pixel-border rounded-2xl overflow-hidden">
+        <div class="bg-[#2c1e16] text-[#fff6e5] px-4 py-2.5 flex items-center justify-between gap-2 border-b-4 border-[#120b08]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="dlgBadge" class="font-pixel text-[9px] text-[#ffd166] shrink-0">PRÓXIMO CENÁRIO</span>
+            <span id="dlgSpeaker" class="font-pixel text-[10px] sm:text-xs text-[#fff8eb] truncate">JANINO &amp; HELLEM</span>
+          </div>
+          <span id="dlgStepCounter" class="font-pixel text-[9px] text-[#e8d5b7] shrink-0">1/2</span>
+        </div>
+
+        <div class="p-4 sm:p-5 flex items-start gap-3 sm:gap-4 bg-[#f7ead4]">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#fff8eb] border-3 border-[#2c1e16] flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+            <span id="dlgAvatar">🏡</span>
+          </div>
+          <p id="dlgText" class="text-sm sm:text-base leading-relaxed text-[#2c1e16] font-medium flex-1">
+            Texto do diálogo...
+          </p>
+        </div>
+
+        <div class="bg-[#fff8eb] border-t-3 border-[#2c1e16] px-4 py-3 flex items-center justify-between gap-3">
+          <button
+            id="btnSkipDialogue"
+            type="button"
+            class="text-xs font-semibold underline text-[#6b4c3b] hover:text-[#2c1e16] cursor-pointer"
+          >
+            Pular diálogo
+          </button>
+          <button
+            id="btnNextDialogue"
+            type="button"
+            class="pixel-btn bg-[#ffd166] text-[#2c1e16] font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl"
+          >
+            PRÓXIMO ▶
           </button>
         </div>
       </div>
@@ -601,7 +646,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'janino_hellem_retro_invite_v6';
+    const STORAGE_KEY = 'janino_hellem_retro_invite_v7';
 
     const DEFAULT_CONFIG = {
       eventDate: '17 de Outubro de 2026 • 16h30',
@@ -622,14 +667,14 @@
         },
         {
           id: 2,
-          badge: 'CENÁRIO 2 • MARCO 2',
-          title: 'Nossa Jornada & Viagens',
-          dateCaption: 'Estradas, praias e memórias',
-          story: 'Cada viagem, passeio e pôr do sol deixou nossa história ainda mais colorida. Não importa o destino, o melhor lugar sempre foi estar juntos.',
-          funNote: 'Trilha sonora da estrada: playlists repetidas e muitas fotos no caminho.',
+          badge: 'CENÁRIO 2 • UM APOIANDO O OUTRO',
+          title: 'A Reforma do Apartamento',
+          dateCaption: 'Incentivo, obra e parceria',
+          story: 'Foi a fase em que um segurou a mão do outro de verdade: quando eu te apoiei e incentivei a reformar o seu apartamento, transformando planos em lar.',
+          funNote: 'Entre tintas, medidas e decisões, descobrimos que construir casa é construir nós.',
           photoUrl: '',
           themeColor: '#d8f3dc',
-          emojiScene: '🌴🌅📸'
+          emojiScene: '🏡🛠️💕'
         },
         {
           id: 3,
@@ -694,17 +739,29 @@
 
     const spriteCache = new Map();
     const barBgImage = { img: null, loaded: false };
+    const renoBgImage = { img: null, loaded: false };
 
     function preloadBarBackground() {
-      if (barBgImage.img) return;
-      const img = new Image();
-      img.onload = () => {
-        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-          barBgImage.img = img;
-          barBgImage.loaded = true;
-        }
-      };
-      img.src = 'assets/bar-cenario.png';
+      if (!barBgImage.img) {
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            barBgImage.img = img;
+            barBgImage.loaded = true;
+          }
+        };
+        img.src = 'assets/bar-cenario.png';
+      }
+      if (!renoBgImage.img) {
+        const img2 = new Image();
+        img2.onload = () => {
+          if (img2.naturalWidth > 0 && img2.naturalHeight > 0) {
+            renoBgImage.img = img2;
+            renoBgImage.loaded = true;
+          }
+        };
+        img2.src = 'assets/ap_reforma_cenario.png';
+      }
     }
 
     function keyOutEdgeBackground(img, whiteThreshold = 242, blackThreshold = 14) {
@@ -902,7 +959,7 @@
 
     const SCENES = [
       { id: 'bar', name: 'Cenário 1: O Encontro no Bar', hintSolo: 'Segure ▶ para o bar rolar até seu par!', hintTogether: 'Vocês se encontraram! Sigam juntos ▶ até a saída do bar' },
-      { id: 'viagens', name: 'Cenário 2: Viagens & Aventuras', hintTogether: 'Sigam juntos ▶ pela praia até o Marco 2!' },
+      { id: 'reforma', name: 'Cenário 2: Um Apoiando o Outro', hintTogether: 'Sigam juntos ▶ pela reforma do apê até o Marco 2!' },
       { id: 'pedido', name: 'Cenário 3: O Pedido Sob as Estrelas', hintTogether: 'Sigam juntos ▶ até o Marco 3!' },
       { id: 'casamento', name: 'Cenário Final: O Altar do Casamento', hintTogether: 'Sigam juntos ▶ até o arco floral para abrir o convite & RSVP!' }
     ];
@@ -1075,7 +1132,7 @@
 
       state.width = rect.width;
       state.height = rect.height;
-      const groundRatio = state.currentScene === 0 ? 0.87 : 0.83;
+      const groundRatio = (state.currentScene === 0 || state.currentScene === 1) ? 0.87 : 0.83;
       state.groundY = Math.max(230, Math.floor(rect.height * groundRatio));
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1122,40 +1179,40 @@
       if (state.haveMet) {
         const exitScreenX = 1280 - state.worldScrollX;
         if (exitScreenX > -80 && exitScreenX < w + 80) {
-          drawExitArrow(exitScreenX, gy - 115, 'VIAGENS ▶');
+          drawExitArrow(exitScreenX, gy - 115, 'REFORMA ▶');
         }
       }
     }
 
     function drawScrollingTravelScene() {
       const w = state.width;
+      const h = state.height;
       const gy = state.groundY;
 
-      const grad = ctx.createLinearGradient(0, 0, 0, gy);
-      grad.addColorStop(0, '#f4978e');
-      grad.addColorStop(0.55, '#ffd166');
-      grad.addColorStop(1, '#90e0ef');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, gy);
+      pxRect(0, 0, w, h, '#2b1810');
 
-      pxRect(w * 0.72 - 32, gy - 150, 64, 64, '#fff3b0');
-      pxRect(0, gy - 75, w, 45, '#0096c7');
-      pxRect(0, gy - 68, w, 8, '#48cae4');
-
-      const spacing = 420;
-      const startTile = Math.floor(state.worldScrollX / spacing) - 1;
-      for (let i = startTile; i < startTile + 4; i++) {
-        const cx = i * spacing - state.worldScrollX + 120;
-        pxRect(cx - 6, gy - 140, 12, 140, '#7f4f24');
-        pxRect(cx - 46, gy - 152, 92, 16, '#588157');
-        pxRect(cx - 32, gy - 166, 64, 16, '#8ac926');
+      if (renoBgImage.loaded && renoBgImage.img) {
+        ctx.imageSmoothingEnabled = false;
+        const img = renoBgImage.img;
+        const scale = h / img.naturalHeight;
+        const tileW = Math.max(1, img.naturalWidth * scale);
+        const offset = -((state.worldScrollX * 0.75) % tileW);
+        for (let x = offset - tileW; x < w + tileW; x += tileW) {
+          ctx.drawImage(img, x, 0, tileW, h);
+        }
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, gy);
+        grad.addColorStop(0, '#f4978e');
+        grad.addColorStop(0.55, '#ffd166');
+        grad.addColorStop(1, '#90e0ef');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, gy);
+        pxRect(0, gy - 30, w, state.height - gy + 30, '#f4d58d');
+        pxRect(0, gy, w, 8, '#e9c46a');
       }
 
       const signX = 880 - state.worldScrollX;
-      drawMilestoneSign(signX, gy, 'MARCO 2', 'Viagens', state.visitedCheckpoints.has(1));
-
-      pxRect(0, gy - 30, w, state.height - gy + 30, '#f4d58d');
-      pxRect(0, gy, w, 8, '#e9c46a');
+      drawMilestoneSign(signX, gy, 'MARCO 2', 'Reforma do Apê', state.visitedCheckpoints.has(1));
 
       const exitX = 1360 - state.worldScrollX;
       if (exitX > -80 && exitX < w + 80) drawExitArrow(exitX, gy - 115, 'PEDIDO ▶');
@@ -1471,7 +1528,6 @@
           openCheckpointModal(0);
         }
       } else {
-        // Parceiro acompanha o jogador lado a lado no mundo em ambas as direções
         const desiredPartnerWorldX = playerWorldX - p.facing * 68;
         const diffX = desiredPartnerWorldX - pt.worldX;
         let partnerMoving = isScrolling;
@@ -1532,8 +1588,17 @@
       }
 
       if (state.haveMet && state.worldScrollX >= WORLD_LENGTH - 40 && state.currentScene < SCENES.length - 1) {
+        const nextScene = state.currentScene + 1;
+        const key = `${state.currentScene}->${nextScene}`;
+        stopInputs();
         RetroAudio.sceneChange();
-        setupScene(state.currentScene + 1, 0);
+        if (SCENE_TRANSITION_DIALOGUES[key]) {
+          startDialogueQueue(SCENE_TRANSITION_DIALOGUES[key], () => {
+            setupScene(nextScene, 0);
+          });
+        } else {
+          setupScene(nextScene, 0);
+        }
       } else if (state.worldScrollX <= 0 && scrollDir < 0 && state.currentScene > 0) {
         RetroAudio.sceneChange();
         setupScene(state.currentScene - 1, WORLD_LENGTH - 80);
@@ -1590,6 +1655,90 @@
       requestAnimationFrame(gameLoop);
     }
 
+    const SCENE_TRANSITION_DIALOGUES = {
+      '0->1': [
+        {
+          badge: 'FIM DO CENÁRIO 1 • O BAR',
+          speaker: 'JANINO',
+          avatar: '🍻',
+          text: 'O brinde no bar foi só o começo. Quando a vida pediu coragem, chegou a hora de mostrar parceria de verdade.'
+        },
+        {
+          badge: 'CENÁRIO 2 • UM APOIANDO O OUTRO',
+          speaker: 'JANINO & HELLEM',
+          avatar: '🏡',
+          text: 'Foi quando eu te apoiei e incentivei a reformar o seu apartamento — um apoiando o outro em cada parede, tinta e decisão.'
+        }
+      ],
+      '1->2': [
+        {
+          badge: 'TRANSIÇÃO • CENÁRIO 2 ➔ 3',
+          speaker: 'HELLEM',
+          avatar: '🛠️',
+          text: 'Com o apê ganhando cara de lar e a parceria firmada, o próximo passo já estava escrito sob as estrelas.'
+        }
+      ],
+      '2->3': [
+        {
+          badge: 'TRANSIÇÃO • CENÁRIO 3 ➔ ALTAR',
+          speaker: 'JANINO & HELLEM',
+          avatar: '💍',
+          text: 'Do "sim" sob o céu estrelado até o altar: agora falta só celebrar esse grande dia com quem amamos.'
+        }
+      ]
+    };
+
+    const dialogueQueue = { items: [], index: 0, onComplete: null, active: false };
+
+    function startDialogueQueue(items, onComplete = null) {
+      if (!Array.isArray(items) || items.length === 0) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+      dialogueQueue.items = items;
+      dialogueQueue.index = 0;
+      dialogueQueue.onComplete = onComplete;
+      dialogueQueue.active = true;
+      state.isModalOpen = true;
+      stopInputs();
+      renderDialogueStep();
+      document.getElementById('dialogueModal').classList.remove('hidden');
+      RetroAudio.openBalloon();
+    }
+
+    function renderDialogueStep() {
+      const item = dialogueQueue.items[dialogueQueue.index];
+      if (!item) return;
+      document.getElementById('dlgBadge').textContent = item.badge || 'DIÁLOGO';
+      document.getElementById('dlgSpeaker').textContent = item.speaker || 'JANINO & HELLEM';
+      document.getElementById('dlgAvatar').textContent = item.avatar || '💬';
+      document.getElementById('dlgText').textContent = item.text || '';
+      document.getElementById('dlgStepCounter').textContent = `${dialogueQueue.index + 1}/${dialogueQueue.items.length}`;
+      const isLast = dialogueQueue.index >= dialogueQueue.items.length - 1;
+      document.getElementById('btnNextDialogue').textContent = isLast ? 'CONTINUAR ▶' : 'PRÓXIMO ▶';
+    }
+
+    function advanceDialogueQueue(skipAll = false) {
+      if (!dialogueQueue.active) return;
+      if (!skipAll && dialogueQueue.index < dialogueQueue.items.length - 1) {
+        dialogueQueue.index += 1;
+        RetroAudio.blip();
+        renderDialogueStep();
+        return;
+      }
+      const cb = dialogueQueue.onComplete;
+      dialogueQueue.items = [];
+      dialogueQueue.index = 0;
+      dialogueQueue.onComplete = null;
+      dialogueQueue.active = false;
+      document.getElementById('dialogueModal').classList.add('hidden');
+      state.isModalOpen = false;
+      if (typeof cb === 'function') cb();
+    }
+
+    document.getElementById('btnNextDialogue').addEventListener('click', () => advanceDialogueQueue(false));
+    document.getElementById('btnSkipDialogue').addEventListener('click', () => advanceDialogueQueue(true));
+
     function openCheckpointModal(cpIndex) {
       const cfgItem = config.checkpoints[cpIndex];
       if (!cfgItem) return;
@@ -1617,9 +1766,14 @@
     }
 
     function closeCheckpointModal() {
+      const finishedScene0 = state.currentScene === 0 && state.haveMet && state.visitedCheckpoints.has(0);
       document.getElementById('checkpointModal').classList.add('hidden');
       state.isModalOpen = false;
       state.worldScrollX = Math.min(WORLD_LENGTH, state.worldScrollX + 35);
+
+      if (finishedScene0) {
+        startDialogueQueue(SCENE_TRANSITION_DIALOGUES['0->1']);
+      }
     }
 
     function openAltarModal() {
@@ -1669,6 +1823,13 @@
     btnAction.addEventListener('pointerleave', () => btnAction.classList.remove('is-pressed'));
 
     window.addEventListener('keydown', (e) => {
+      if (dialogueQueue.active) {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          advanceDialogueQueue(false);
+        }
+        return;
+      }
       if (state.isModalOpen) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = true;
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = true;
