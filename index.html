@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Janino &amp; Hellem — Aventura Até o Altar (Convite 16-Bits)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1c1412;
+      font-family: var(--font-body);
+      color: #2c1e16;
+      user-select: none;
+    }
+
+    .font-pixel {
+      font-family: var(--font-pixel);
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-border {
+      border: 4px solid #2c1e16;
+      box-shadow: 0 6px 0 #2c1e16;
+    }
+
+    .pixel-btn {
+      border: 3px solid #2c1e16;
+      box-shadow: 0 4px 0 #2c1e16;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .pixel-btn:active,
+    .pixel-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2c1e16;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f3e6d3;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #b88b5a;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col w-full h-full bg-[#1c1412]">
+
+  <!-- HUD SUPERIOR FIXO NO TOPO -->
+  <header class="w-full z-20 bg-[#2c1e16]/95 text-[#fff6e5] border-b-4 border-[#120b08] px-3 sm:px-5 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <span id="hudPlayerBadge" class="inline-flex items-center justify-center px-2 h-7 sm:h-8 rounded-lg bg-[#e67e51] text-[#2c1e16] font-pixel text-[9px] sm:text-[10px] border-2 border-[#fff6e5]/30 shrink-0">
+        P1
+      </span>
+      <div class="truncate">
+        <div id="hudPlayersTitle" class="font-pixel text-[9px] sm:text-[11px] text-[#ffd166] truncate">
+          JANINO &amp; HELLEM • RUMO AO ALTAR
+        </div>
+        <div class="text-[11px] sm:text-xs text-[#e8d5b7] truncate">
+          <span id="hudSceneName">Cenário 1: O Bar</span> • <span id="hudEventDate">17 Out 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div class="bg-[#3d291e] border-2 border-[#7a5842] rounded-lg px-2.5 py-1 flex items-center gap-2">
+        <span class="font-pixel text-[9px] sm:text-[10px] text-[#ffe5a3]" id="hudCheckpoint">
+          CENA: 1/4
+        </span>
+      </div>
+
+      <div class="bg-[#3d291e] border-2 border-[#7a5842] rounded-lg px-2.5 py-1 flex items-center gap-2 text-xs font-semibold">
+        <span title="Corações coletados" class="flex items-center gap-1 text-[#ff758f]">
+          <span>♥</span>
+          <span id="hudHearts" class="font-pixel text-[10px]">0</span>
+        </span>
+        <span class="text-[#7a5842]">|</span>
+        <span title="Anéis dourados coletados" class="flex items-center gap-1 text-[#ffd166]">
+          <span>💍</span>
+          <span id="hudRings" class="font-pixel text-[10px]">0</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          id="btnSwitchHero"
+          type="button"
+          title="Trocar personagem inicial"
+          class="pixel-btn bg-[#ffd166] text-[#2c1e16] rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1"
+        >
+          <span>🔄</span>
+          <span class="hidden md:inline">Trocar</span>
+        </button>
+
+        <button
+          id="btnSoundToggle"
+          type="button"
+          aria-label="Ligar ou desligar sons retrô"
+          class="pixel-btn bg-[#fff3dc] text-[#2c1e16] rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1"
+        >
+          <span id="soundIcon">🔊</span>
+          <span class="hidden lg:inline" id="soundLabel">Som</span>
+        </button>
+
+        <button
+          id="btnOpenCustomize"
+          type="button"
+          aria-label="Personalizar história e detalhes do casamento"
+          class="pixel-btn bg-[#e8d5b7] text-[#2c1e16] rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1"
+        >
+          <span>✏️</span>
+          <span class="hidden sm:inline">Personalizar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL DO JOGO -->
+  <main class="relative flex-1 w-full min-h-0 overflow-hidden bg-[#2b1d17]">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Dica flutuante no topo -->
+    <div id="floatingHint" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 max-w-[92%] bg-[#2c1e16]/90 text-[#fff6e5] border-2 border-[#ffd166]/70 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium text-center shadow-lg">
+      Escolha quem começa a jornada para se encontrarem no bar!
+    </div>
+
+    <!-- Botão rápido para abrir o convite/RSVP após chegar ao altar -->
+    <button
+      id="btnReopenAltar"
+      type="button"
+      class="hidden absolute top-14 right-3 sm:right-5 z-10 pixel-btn bg-[#ffd166] text-[#2c1e16] rounded-xl px-3 py-2 text-xs font-bold items-center gap-1.5"
+    >
+      <span>📜</span>
+      <span>Abrir Convite &amp; RSVP</span>
+    </button>
+
+    <!-- TELA INICIAL: ESCOLHA ENTRE JANINO OU HELLEM -->
+    <div
+      id="characterSelectModal"
+      class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="selectTitle"
+    >
+      <div class="animate-pop w-full max-w-xl bg-[#fff8eb] pixel-border rounded-2xl overflow-hidden">
+        <div class="bg-[#2c1e16] text-[#fff6e5] px-5 py-4 text-center border-b-4 border-[#120b08]">
+          <span class="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] block mb-1.5">
+            CONVITE INTERATIVO 16-BITS
+          </span>
+          <h1 id="selectTitle" class="font-pixel text-sm sm:text-lg text-[#fff8eb] leading-snug">
+            JANINO &amp; HELLEM
+          </h1>
+          <p class="text-xs sm:text-sm text-[#e8d5b7] mt-1">
+            Escolha com quem você quer começar esta aventura até o altar!
+          </p>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button
+              type="button"
+              onclick="startGameWithCharacter('janino')"
+              class="pixel-btn bg-[#e3f2fd] hover:bg-[#d0e8fc] rounded-2xl p-4 flex flex-col items-center text-center gap-2.5"
+            >
+              <div class="w-24 h-24 rounded-xl bg-white/80 border-2 border-[#2c1e16] flex items-center justify-center overflow-hidden">
+                <canvas id="previewJanino" width="64" height="64" class="w-20 h-20"></canvas>
+              </div>
+              <div>
+                <div class="font-pixel text-xs text-[#1d3557]">JOGAR COM JANINO</div>
+                <p class="text-xs text-[#3d5a80] mt-1">
+                  Comece caminhando até o bar onde Hellem está esperando.
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick="startGameWithCharacter('hellem')"
+              class="pixel-btn bg-[#ffe5ec] hover:bg-[#ffd6e2] rounded-2xl p-4 flex flex-col items-center text-center gap-2.5"
+            >
+              <div class="w-24 h-24 rounded-xl bg-white/80 border-2 border-[#2c1e16] flex items-center justify-center overflow-hidden">
+                <canvas id="previewHellem" width="64" height="64" class="w-20 h-20"></canvas>
+              </div>
+              <div>
+                <div class="font-pixel text-xs text-[#800f2f]">JOGAR COM HELLEM</div>
+                <p class="text-xs text-[#a4133c] mt-1">
+                  Comece caminhando até o bar onde Janino está esperando.
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <div class="bg-[#f7ead4] border-2 border-[#d4b483] rounded-xl p-3 text-center text-xs text-[#5c4230]">
+            🍻 <strong>Encontro no Bar</strong> ➔ 🌴 <strong>Viagens</strong> ➔ 💍 <strong>O Pedido</strong> ➔ 💒 <strong>Casamento &amp; RSVP</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BALÃO / CARTÃO DE MEMÓRIA DOS MARCOS -->
+    <div
+      id="checkpointModal"
+      class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cpTitle"
+    >
+      <div class="animate-pop w-full max-w-xl bg-[#fff8eb] pixel-border rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="bg-[#f4d58d] border-b-4 border-[#2c1e16] px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div>
+            <span id="cpBadge" class="font-pixel text-[9px] sm:text-[10px] uppercase text-[#7c3f1d] block mb-1">
+              CENÁRIO 1 • O ENCONTRO
+            </span>
+            <h2 id="cpTitle" class="font-pixel text-xs sm:text-base text-[#2c1e16] leading-snug">
+              Onde Tudo Começou
+            </h2>
+          </div>
+          <button
+            id="btnCloseCheckpoint"
+            type="button"
+            aria-label="Fechar balão de memória"
+            class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg w-9 h-9 flex items-center justify-center font-bold text-sm shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5">
+              <div class="bg-white p-2.5 pb-6 rounded-xl border-3 border-[#2c1e16] shadow-md -rotate-1">
+                <div id="cpPhotoFrame" class="w-full aspect-[4/3] rounded-lg overflow-hidden border-2 border-[#2c1e16]/20 flex items-center justify-center bg-[#fce8d5]"></div>
+                <p id="cpDateCaption" class="mt-2 text-center text-[11px] font-semibold text-[#6b4c3b]">
+                  Capítulo Especial
+                </p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-7 space-y-3">
+              <p id="cpStoryText" class="text-sm sm:text-base leading-relaxed text-[#2c1e16] bg-[#f7ead4] p-3.5 sm:p-4 rounded-xl border-2 border-[#d4b483]">
+                Texto da memória...
+              </p>
+              <p class="text-xs sm:text-sm italic text-[#7a4b2a] flex items-start gap-2">
+                <span>✨</span>
+                <span id="cpFunNoteText">Detalhe especial do casal.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#f7ead4] border-t-3 border-[#2c1e16] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <button
+            id="btnEditThisCheckpoint"
+            type="button"
+            class="text-xs font-semibold underline text-[#6b4c3b] hover:text-[#2c1e16] cursor-pointer"
+          >
+            Editar esta memória
+          </button>
+          <button
+            id="btnContinueJourney"
+            type="button"
+            class="pixel-btn bg-[#8ac926] text-[#1f2910] font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl"
+          >
+            SEGUIR JUNTOS ▶
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL COMPLETO DO ALTAR -->
+    <div
+      id="altarModal"
+      class="hidden fixed inset-0 z-30 bg-black/65 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="altarTitle"
+    >
+      <div class="animate-pop w-full max-w-2xl bg-[#fff8eb] pixel-border rounded-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#f4d58d] via-[#ffe5a3] to-[#f4d58d] border-b-4 border-[#2c1e16] px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-pixel text-[9px] sm:text-[10px] text-[#8a3b12] block mb-1">
+              💍 CENÁRIO FINAL • ALTAR DO CASAMENTO
+            </span>
+            <h2 id="altarTitle" class="font-pixel text-xs sm:text-base text-[#2c1e16] leading-snug">
+              Janino &amp; Hellem — Nosso Grande Dia!
+            </h2>
+          </div>
+          <button
+            id="btnCloseAltar"
+            type="button"
+            aria-label="Fechar convite do altar"
+            class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg w-9 h-9 flex items-center justify-center font-bold text-sm shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-5">
+          <div class="bg-[#f7ead4] border-3 border-[#2c1e16] rounded-xl p-4 space-y-2.5">
+            <p class="text-sm sm:text-base text-[#2c1e16] font-medium leading-relaxed">
+              Do encontro no bar até o altar, cada cenário nos trouxe até aqui. Agora queremos celebrar esse grande dia ao seu lado!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs sm:text-sm">
+              <div class="bg-[#fff8eb] border-2 border-[#d4b483] rounded-lg p-2.5">
+                <span class="font-bold text-[#7a4b2a] block">📅 Data &amp; Horário</span>
+                <span id="altarDateDisplay" class="text-[#2c1e16] font-semibold">17 de Outubro de 2026 • 16h30</span>
+              </div>
+              <div class="bg-[#fff8eb] border-2 border-[#d4b483] rounded-lg p-2.5">
+                <span class="font-bold text-[#7a4b2a] block">📍 Local da Cerimônia &amp; Festa</span>
+                <span id="altarVenueDisplay" class="text-[#2c1e16] font-semibold">Espaço Jardim do Sol — Brasília, DF</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button
+                id="btnOpenMapInfo"
+                type="button"
+                class="pixel-btn bg-[#a8dadc] text-[#1d3557] rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5"
+              >
+                <span>🗺️</span>
+                <span>Localização / Mapa</span>
+              </button>
+              <button
+                id="btnOpenGiftInfo"
+                type="button"
+                class="pixel-btn bg-[#ffc8dd] text-[#590d22] rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5"
+              >
+                <span>🎁</span>
+                <span>Lista de Presentes</span>
+              </button>
+            </div>
+
+            <div id="infoDrawerBox" class="hidden mt-2 bg-[#fff8eb] border-2 border-[#2c1e16] rounded-xl p-3.5 text-xs sm:text-sm text-[#2c1e16] space-y-2">
+              <div class="flex items-center justify-between font-bold">
+                <span id="infoDrawerTitle">Detalhes</span>
+                <button id="btnHideInfoDrawer" type="button" class="text-xs underline text-[#7a4b2a] cursor-pointer">Ocultar</button>
+              </div>
+              <p id="infoDrawerBody" class="leading-relaxed text-[#4a3525]"></p>
+              <div id="infoDrawerExtra"></div>
+            </div>
+          </div>
+
+          <form id="rsvpForm" class="bg-[#fffdf9] border-3 border-[#2c1e16] rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-pixel text-[11px] sm:text-xs text-[#2c1e16]">
+                ✉ CONFIRMAÇÃO DE PRESENÇA (RSVP)
+              </h3>
+              <span class="text-[11px] font-semibold bg-[#e9f5db] text-[#2b5412] border border-[#8ac926] px-2.5 py-0.5 rounded-full">
+                Resposta rápida
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="guestName" class="block text-xs font-bold text-[#2c1e16] mb-1">
+                  Seu nome completo *
+                </label>
+                <input
+                  id="guestName"
+                  name="guestName"
+                  type="text"
+                  required
+                  placeholder="Ex: Tia Mara, Lucas & Família..."
+                  class="w-full rounded-xl border-2 border-[#2c1e16] bg-[#fff8eb] px-3 py-2 text-sm text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#e67e51]"
+                />
+              </div>
+
+              <div>
+                <label for="guestCount" class="block text-xs font-bold text-[#2c1e16] mb-1">
+                  Qtd. de pessoas *
+                </label>
+                <select
+                  id="guestCount"
+                  name="guestCount"
+                  class="w-full rounded-xl border-2 border-[#2c1e16] bg-[#fff8eb] px-3 py-2 text-sm text-[#2c1e16] font-semibold focus:outline-none focus:ring-2 focus:ring-[#e67e51]"
+                >
+                  <option value="1 pessoa (só eu)">1 pessoa (só eu)</option>
+                  <option value="2 pessoas" selected>2 pessoas</option>
+                  <option value="3 pessoas">3 pessoas</option>
+                  <option value="4 pessoas">4 pessoas</option>
+                  <option value="5+ pessoas">5+ pessoas</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="guestMessage" class="block text-xs font-bold text-[#2c1e16] mb-1">
+                Recadinho para Janino &amp; Hellem (opcional)
+              </label>
+              <textarea
+                id="guestMessage"
+                name="guestMessage"
+                rows="2"
+                placeholder="Deixe uma bênção, dica de música ou um abraço apertado..."
+                class="w-full rounded-xl border-2 border-[#2c1e16] bg-[#fff8eb] px-3 py-2 text-sm text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#e67e51]"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full pixel-btn bg-[#e67e51] text-[#fff8eb] font-pixel text-[10px] sm:text-xs py-3.5 px-4 rounded-xl flex items-center justify-center gap-2"
+            >
+              <span>✔</span>
+              <span>ENVIAR CONFIRMAÇÃO DE PRESENÇA</span>
+            </button>
+          </form>
+
+          <div id="rsvpFeedbackBox" class="hidden bg-[#e9f5db] border-3 border-[#2c1e16] rounded-xl p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <span class="text-xl">🎉</span>
+              <div class="space-y-1 flex-1">
+                <p id="rsvpConfirmationTitle" class="font-bold text-sm sm:text-base text-[#1f3d0c]">
+                  Presença registrada com carinho!
+                </p>
+                <p id="rsvpSummaryPreview" class="text-xs sm:text-sm text-[#2c4717] whitespace-pre-line bg-white/75 p-2.5 rounded-lg border border-[#8ac926]"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button
+                id="btnCopyWhatsapp"
+                type="button"
+                class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5"
+              >
+                <span>📋</span>
+                <span id="copyBtnText">Copiar resumo para WhatsApp</span>
+              </button>
+
+              <a
+                id="btnOpenWhatsapp"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pixel-btn bg-[#25d366] text-[#102b19] rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 no-underline"
+              >
+                <span>💬</span>
+                <span>Abrir mensagem pronta no WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE PERSONALIZAÇÃO -->
+    <div
+      id="customizeModal"
+      class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customizeTitle"
+    >
+      <div class="animate-pop w-full max-w-2xl bg-[#fff8eb] pixel-border rounded-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="bg-[#2c1e16] text-[#fff6e5] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-pixel text-[9px] text-[#ffd166] block mb-1">MODO DO CASAL</span>
+            <h2 id="customizeTitle" class="font-pixel text-xs sm:text-sm">Personalizar História &amp; Convite</h2>
+          </div>
+          <button
+            id="btnCloseCustomize"
+            type="button"
+            aria-label="Fechar personalização"
+            class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg w-8 h-8 flex items-center justify-center font-bold text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Data do Casamento</label>
+              <input id="cfgEventDate" type="text" class="w-full rounded-xl border-2 border-[#2c1e16] bg-white px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">WhatsApp dos Noivos (com DDD)</label>
+              <input id="cfgWhatsapp" type="text" placeholder="Ex: 61999998888" class="w-full rounded-xl border-2 border-[#2c1e16] bg-white px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1">Local / Endereço da Cerimônia e Festa</label>
+              <input id="cfgEventVenue" type="text" class="w-full rounded-xl border-2 border-[#2c1e16] bg-white px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1">Link ou recado da Lista de Presentes</label>
+              <input id="cfgGiftInfo" type="text" class="w-full rounded-xl border-2 border-[#2c1e16] bg-white px-3 py-2" />
+            </div>
+          </div>
+
+          <div id="checkpointEditorList" class="space-y-3 pt-1"></div>
+        </div>
+
+        <div class="bg-[#f7ead4] border-t-3 border-[#2c1e16] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="btnResetDefaults"
+            type="button"
+            class="pixel-btn bg-[#e8d5b7] text-[#2c1e16] rounded-xl px-3.5 py-2 text-xs font-bold"
+          >
+            Restaurar padrão
+          </button>
+          <button
+            id="btnSaveCustomize"
+            type="button"
+            class="pixel-btn bg-[#8ac926] text-[#1f2910] font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl"
+          >
+            SALVAR ALTERAÇÕES ✔
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONTROLES NA TELA -->
+  <footer class="w-full z-20 bg-[#2c1e16] border-t-4 border-[#120b08] px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <button
+        id="btnLeft"
+        type="button"
+        aria-label="Andar para a esquerda"
+        class="pixel-btn bg-[#fff3dc] text-[#2c1e16] rounded-xl w-14 h-12 sm:w-16 sm:h-12 flex items-center justify-center font-pixel text-base sm:text-lg"
+      >
+        ◀
+      </button>
+      <button
+        id="btnRight"
+        type="button"
+        aria-label="Andar para a direita"
+        class="pixel-btn bg-[#fff3dc] text-[#2c1e16] rounded-xl w-14 h-12 sm:w-16 sm:h-12 flex items-center justify-center font-pixel text-base sm:text-lg"
+      >
+        ▶
+      </button>
+    </div>
+
+    <div class="hidden sm:flex flex-col items-center flex-1 max-w-md px-2">
+      <div class="w-full h-3 bg-[#19100b] rounded-full border-2 border-[#7a5842] overflow-hidden relative">
+        <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#ff758f] via-[#ffd166] to-[#8ac926] transition-all duration-150" style="width: 10%;"></div>
+      </div>
+      <span class="text-[11px] text-[#e8d5b7] mt-1">
+        Teclado: <strong class="text-[#fff6e5]">← / →</strong> ou <strong class="text-[#fff6e5]">A / D</strong> andar • <strong class="text-[#fff6e5]">Espaço / ↑</strong> pular &amp; interagir
+      </span>
+    </div>
+
+    <button
+      id="btnAction"
+      type="button"
+      aria-label="Pular ou interagir"
+      class="pixel-btn bg-[#ffd166] text-[#2c1e16] rounded-xl px-4 sm:px-6 h-12 flex items-center justify-center gap-2 font-pixel text-[10px] sm:text-xs"
+    >
+      <span>⬆</span>
+      <span>PULAR / INTERAGIR</span>
+    </button>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'janino_hellem_retro_invite_v6';
+
+    const DEFAULT_CONFIG = {
+      eventDate: '17 de Outubro de 2026 • 16h30',
+      eventVenue: 'Espaço Jardim do Sol — Brasília, DF',
+      whatsappNumber: '',
+      giftInfo: 'Nossa lista de presentes está no site oficial do casal (cotas de lua de mel e lar). Se quiser nos dar um abraço no grande dia, já vale demais!',
+      checkpoints: [
+        {
+          id: 1,
+          badge: 'CENÁRIO 1 • O ENCONTRO NO BAR',
+          title: 'Onde Tudo Começou',
+          dateCaption: 'Brinde & Primeiro Olhar',
+          story: 'Entre uma mesa de bar, risadas leves e uma conversa que parecia não ter fim, descobrimos que o destino tinha acabado de juntar nossas histórias.',
+          funNote: 'A partir daquele brinde, passamos a caminhar lado a lado em cada fase!',
+          photoUrl: '',
+          themeColor: '#fde2e4',
+          emojiScene: '🍻✨💕'
+        },
+        {
+          id: 2,
+          badge: 'CENÁRIO 2 • MARCO 2',
+          title: 'Nossa Jornada & Viagens',
+          dateCaption: 'Estradas, praias e memórias',
+          story: 'Cada viagem, passeio e pôr do sol deixou nossa história ainda mais colorida. Não importa o destino, o melhor lugar sempre foi estar juntos.',
+          funNote: 'Trilha sonora da estrada: playlists repetidas e muitas fotos no caminho.',
+          photoUrl: '',
+          themeColor: '#d8f3dc',
+          emojiScene: '🌴🌅📸'
+        },
+        {
+          id: 3,
+          badge: 'CENÁRIO 3 • MARCO 3',
+          title: 'O Pedido Até o Altar',
+          dateCaption: 'Sob as estrelas: "Sim!"',
+          story: 'Sob o céu estrelado, o coração acelerou, veio a pergunta mais importante e o "sim" abriu as portas para o grande dia que vamos celebrar com vocês.',
+          funNote: 'Próxima parada: o altar do casamento!',
+          photoUrl: '',
+          themeColor: '#fff1c9',
+          emojiScene: '💍🌟💐'
+        }
+      ]
+    };
+
+    function cloneDefaultConfig() {
+      return {
+        eventDate: DEFAULT_CONFIG.eventDate,
+        eventVenue: DEFAULT_CONFIG.eventVenue,
+        whatsappNumber: DEFAULT_CONFIG.whatsappNumber,
+        giftInfo: DEFAULT_CONFIG.giftInfo,
+        checkpoints: DEFAULT_CONFIG.checkpoints.map((c) => ({ ...c }))
+      };
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultConfig();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaultConfig();
+        return {
+          ...base,
+          ...parsed,
+          checkpoints: Array.isArray(parsed.checkpoints) && parsed.checkpoints.length === 3
+            ? parsed.checkpoints.map((cp, idx) => ({ ...base.checkpoints[idx], ...cp }))
+            : base.checkpoints
+        };
+      } catch (err) {
+        return cloneDefaultConfig();
+      }
+    }
+
+    let config = loadConfig();
+
+    // ==========================================================================
+    // SPRITES EM FAIXA ÚNICA (1 LINHA) + POSE QUANDO PARADO + REMOÇÃO DE FUNDO
+    // ==========================================================================
+    const CHARACTER_RENDER_HEIGHT = {
+      janino: 252,
+      hellem: 248
+    };
+
+    const IDLE_POSE_DELAY = 2.4;
+
+    const ANIMATIONS = {
+      hellem: {
+        idle: {
+          src: 'assets/hellemmov.png',
+          cols: 8,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 1,
+          fps: 4,
+          footOffsetY: 2
+        },
+        walk: {
+          src: 'assets/hellemmov.png',
+          cols: 8,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 8,
+          fps: 10,
+          footOffsetY: 2
+        },
+        celebrate: {
+          src: 'assets/Hellemstop.png',
+          cols: 8,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 8,
+          fps: 8,
+          footOffsetY: 2
+        }
+      },
+      janino: {
+        idle: {
+          src: 'assets/janinomov.png',
+          cols: 10,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 1,
+          fps: 4,
+          footOffsetY: 2
+        },
+        walk: {
+          src: 'assets/janinomov.png',
+          cols: 10,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 10,
+          fps: 10,
+          footOffsetY: 2
+        },
+        celebrate: {
+          src: 'assets/janinostop.png',
+          cols: 8,
+          rows: 1,
+          startFrame: 0,
+          frameCount: 8,
+          fps: 8,
+          footOffsetY: 2
+        }
+      }
+    };
+
+    const spriteCache = new Map();
+
+    // Fundo do Cenário 1 (Bar Retrô em Pixel Art)
+    const barBgImage = { img: null, loaded: false };
+    function preloadBarBackground() {
+      if (barBgImage.img) return;
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          barBgImage.img = img;
+          barBgImage.loaded = true;
+        }
+      };
+      img.src = 'assets/bar-cenario.png';
+    }
+
+    function keyOutEdgeBackground(img, whiteThreshold = 242, blackThreshold = 14) {
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth;
+      off.height = img.naturalHeight;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+
+      const imageData = octx.getImageData(0, 0, off.width, off.height);
+      const data = imageData.data;
+
+      const w = off.width;
+      const h = off.height;
+      const visited = new Uint8Array(w * h);
+      const queue = [];
+
+      const isBgNearWhite = (idx) =>
+        data[idx] >= whiteThreshold &&
+        data[idx + 1] >= whiteThreshold &&
+        data[idx + 2] >= whiteThreshold &&
+        data[idx + 3] > 10;
+
+      const isBgNearBlack = (idx) =>
+        data[idx] <= blackThreshold &&
+        data[idx + 1] <= blackThreshold &&
+        data[idx + 2] <= blackThreshold &&
+        data[idx + 3] > 10;
+
+      let borderSamples = 0;
+      let darkSamples = 0;
+      for (let x = 0; x < w; x += 4) {
+        const topIdx = x * 4;
+        const botIdx = ((h - 1) * w + x) * 4;
+        borderSamples += 2;
+        if (data[topIdx] <= 24 && data[topIdx + 1] <= 24 && data[topIdx + 2] <= 24) darkSamples++;
+        if (data[botIdx] <= 24 && data[botIdx + 1] <= 24 && data[botIdx + 2] <= 24) darkSamples++;
+      }
+      const removeDarkBg = darkSamples > borderSamples * 0.6;
+      const matcher = removeDarkBg ? isBgNearBlack : isBgNearWhite;
+
+      for (let x = 0; x < w; x++) {
+        queue.push(x);
+        queue.push((h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        queue.push(y * w);
+        queue.push(y * w + (w - 1));
+      }
+
+      let head = 0;
+      while (head < queue.length) {
+        const p = queue[head++];
+        if (visited[p]) continue;
+        visited[p] = 1;
+        const idx = p * 4;
+        if (!matcher(idx)) continue;
+
+        data[idx + 3] = 0;
+        const x = p % w;
+        const y = (p - x) / w;
+        if (x > 0) queue.push(p - 1);
+        if (x < w - 1) queue.push(p + 1);
+        if (y > 0) queue.push(p - w);
+        if (y < h - 1) queue.push(p + w);
+      }
+
+      octx.putImageData(imageData, 0, 0);
+      return off;
+    }
+
+    function loadSpriteSheet(src, fallbackSrc = null) {
+      if (spriteCache.has(src)) return spriteCache.get(src);
+
+      const entry = {
+        canvas: null,
+        loaded: false,
+        failed: false
+      };
+      spriteCache.set(src, entry);
+
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          entry.canvas = keyOutEdgeBackground(img);
+          entry.loaded = true;
+          drawPreviewsInModal();
+        }
+      };
+      img.onerror = () => {
+        if (fallbackSrc && fallbackSrc !== src) {
+          const fb = new Image();
+          fb.onload = () => {
+            if (fb.naturalWidth > 0 && fb.naturalHeight > 0) {
+              entry.canvas = keyOutEdgeBackground(fb);
+              entry.loaded = true;
+              drawPreviewsInModal();
+            }
+          };
+          fb.onerror = () => { entry.failed = true; };
+          fb.src = fallbackSrc;
+        } else {
+          entry.failed = true;
+        }
+      };
+      img.src = src;
+      return entry;
+    }
+
+    function preloadAllSprites() {
+      preloadBarBackground();
+      Object.values(ANIMATIONS).forEach((heroAnims) => {
+        Object.values(heroAnims).forEach((anim) => {
+          loadSpriteSheet(anim.src, anim.fallbackSrc || null);
+        });
+      });
+    }
+
+    function drawPreviewsInModal() {
+      const configs = [
+        { hero: 'janino', canvasId: 'previewJanino' },
+        { hero: 'hellem', canvasId: 'previewHellem' }
+      ];
+      configs.forEach(({ hero, canvasId }) => {
+        const c = document.getElementById(canvasId);
+        if (!c) return;
+        const anim = ANIMATIONS[hero].idle;
+        const entry = loadSpriteSheet(anim.src, anim.fallbackSrc || null);
+        if (!entry.loaded || !entry.canvas) return;
+
+        const pctx = c.getContext('2d');
+        pctx.imageSmoothingEnabled = false;
+        pctx.clearRect(0, 0, c.width, c.height);
+
+        const frameW = entry.canvas.width / anim.cols;
+        const frameH = entry.canvas.height / anim.rows;
+        const col = anim.startFrame % anim.cols;
+        const row = Math.floor(anim.startFrame / anim.cols);
+
+        const scale = Math.min(c.width / frameW, c.height / frameH) * 0.92;
+        const dw = frameW * scale;
+        const dh = frameH * scale;
+        const dx = (c.width - dw) / 2;
+        const dy = (c.height - dh) / 2;
+
+        pctx.drawImage(entry.canvas, col * frameW, row * frameH, frameW, frameH, dx, dy, dw, dh);
+      });
+    }
+
+    // ==========================================================================
+    // ÁUDIO RETRÔ (WEB AUDIO API)
+    // ==========================================================================
+    const RetroAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'square', gainVal = 0.055, delay = 0, slideTo = null) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            ensureContext();
+            this.blip();
+          }
+          return enabled;
+        },
+        blip() { playTone(520, 0.07, 'square', 0.045); },
+        jump() { playTone(260, 0.14, 'square', 0.055, 0, 580); },
+        collectHeart() {
+          playTone(660, 0.08, 'triangle', 0.075, 0);
+          playTone(990, 0.12, 'triangle', 0.075, 0.07);
+        },
+        collectRing() {
+          playTone(987.77, 0.07, 'square', 0.055, 0);
+          playTone(1318.51, 0.16, 'square', 0.06, 0.065);
+        },
+        openBalloon() {
+          playTone(440, 0.08, 'triangle', 0.06, 0);
+          playTone(554.37, 0.08, 'triangle', 0.06, 0.07);
+          playTone(659.25, 0.14, 'triangle', 0.065, 0.14);
+        },
+        sceneChange() {
+          playTone(392, 0.09, 'triangle', 0.06, 0);
+          playTone(523.25, 0.14, 'triangle', 0.065, 0.08);
+        },
+        altarFanfare() {
+          const notes = [
+            { f: 523.25, d: 0.12, t: 0 },
+            { f: 659.25, d: 0.12, t: 0.11 },
+            { f: 783.99, d: 0.14, t: 0.22 },
+            { f: 1046.5, d: 0.35, t: 0.35 }
+          ];
+          notes.forEach((n) => playTone(n.f, n.d, 'triangle', 0.08, n.t));
+        }
+      };
+    })();
+
+    // ==========================================================================
+    // CENÁRIOS E ESTADO DO JOGO
+    // ==========================================================================
+    const SCENES = [
+      {
+        id: 'bar',
+        name: 'Cenário 1: O Encontro no Bar',
+        hintSolo: 'Caminhe até o balcão do bar para encontrar seu par!',
+        hintTogether: 'Vocês se encontraram! Siga para a porta à direita ➔'
+      },
+      {
+        id: 'viagens',
+        name: 'Cenário 2: Viagens & Aventuras',
+        hintTogether: 'Caminhem juntos pela praia até a placa do Marco 2!'
+      },
+      {
+        id: 'pedido',
+        name: 'Cenário 3: O Pedido Sob as Estrelas',
+        hintTogether: 'Avancem pelo jardim iluminado até o Marco 3!'
+      },
+      {
+        id: 'casamento',
+        name: 'Cenário Final: O Altar do Casamento',
+        hintTogether: 'Cheguem juntos ao arco floral e abram o convite & RSVP!'
+      }
+    ];
+
+    const state = {
+      width: 960,
+      height: 540,
+      groundY: 420,
+      time: 0,
+      isModalOpen: true,
+      selectedHero: 'janino',
+      partnerHero: 'hellem',
+      currentScene: 0,
+      haveMet: false,
+      altarUnlocked: false,
+      chestOpened: false,
+      celebrateTimer: 0,
+      heartsCollected: 0,
+      ringsCollected: 0,
+      visitedCheckpoints: new Set(),
+      sceneCollectibles: [[], [], [], []],
+      player: {
+        x: 110,
+        y: 0,
+        vy: 0,
+        width: 88,
+        height: 152,
+        speed: 255,
+        jumpForce: -550,
+        grounded: false,
+        facing: 1,
+        animState: 'idle',
+        idleTimer: 0,
+        frameTimer: 0,
+        frameIndex: 0
+      },
+      partner: {
+        x: 560,
+        y: 0,
+        facing: -1,
+        animState: 'idle',
+        idleTimer: 0,
+        frameTimer: 0,
+        frameIndex: 0
+      },
+      input: {
+        left: false,
+        right: false,
+        pointerDragging: false,
+        pointerTargetX: null
+      },
+      particles: [],
+      floatingTexts: []
+    };
+
+    function getCharacterHeight(heroKey) {
+      const base = CHARACTER_RENDER_HEIGHT[heroKey] || 148;
+      const scaleByScreen = Math.max(0.85, Math.min(1.3, state.height / 430));
+      return Math.round(base * scaleByScreen);
+    }
+
+    function buildSceneCollectibles() {
+      state.sceneCollectibles = [
+        [
+          { type: 'heart', rx: 0.28, offsetY: -85, collected: false },
+          { type: 'ring',  rx: 0.44, offsetY: -120, collected: false }
+        ],
+        [
+          { type: 'heart', rx: 0.28, offsetY: -75, collected: false },
+          { type: 'ring',  rx: 0.50, offsetY: -110, collected: false },
+          { type: 'heart', rx: 0.76, offsetY: -75, collected: false }
+        ],
+        [
+          { type: 'ring',  rx: 0.30, offsetY: -85, collected: false },
+          { type: 'heart', rx: 0.52, offsetY: -115, collected: false },
+          { type: 'ring',  rx: 0.78, offsetY: -80, collected: false }
+        ],
+        [
+          { type: 'heart', rx: 0.26, offsetY: -75, collected: false },
+          { type: 'ring',  rx: 0.44, offsetY: -105, collected: false }
+        ]
+      ];
+    }
+
+    window.startGameWithCharacter = function(heroName) {
+      state.selectedHero = heroName;
+      state.partnerHero = heroName === 'janino' ? 'hellem' : 'janino';
+      state.currentScene = 0;
+      state.haveMet = false;
+      state.altarUnlocked = false;
+      state.chestOpened = false;
+      state.celebrateTimer = 0;
+      state.heartsCollected = 0;
+      state.ringsCollected = 0;
+      state.visitedCheckpoints.clear();
+      buildSceneCollectibles();
+
+      setupScene(0, 'start');
+      document.getElementById('characterSelectModal').classList.add('hidden');
+      state.isModalOpen = false;
+      RetroAudio.openBalloon();
+      updateHud();
+    };
+
+    function setupScene(sceneIndex, entrySide = 'left') {
+      state.currentScene = sceneIndex;
+      resizeCanvas();
+
+      const p = state.player;
+      const activeH = getCharacterHeight(state.selectedHero);
+      p.height = activeH;
+      p.vy = 0;
+      p.grounded = true;
+      p.y = state.groundY - p.height;
+      p.animState = 'idle';
+      p.idleTimer = 0;
+      p.frameIndex = 0;
+      p.frameTimer = 0;
+
+      state.partner.animState = 'idle';
+      state.partner.idleTimer = 0;
+      state.partner.frameIndex = 0;
+      state.partner.frameTimer = 0;
+
+      if (sceneIndex === 0 && !state.haveMet) {
+        p.x = Math.max(60, state.width * 0.12);
+        p.facing = 1;
+        state.partner.x = Math.min(state.width - 150, state.width * 0.56);
+        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
+        state.partner.facing = -1;
+      } else if (entrySide === 'right') {
+        p.x = state.width - 130;
+        p.facing = -1;
+        state.partner.x = p.x + 68;
+        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
+        state.partner.facing = -1;
+      } else {
+        p.x = 90;
+        p.facing = 1;
+        state.partner.x = p.x - 68;
+        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
+        state.partner.facing = 1;
+      }
+
+      updateHud();
+    }
+
+    document.getElementById('btnSwitchHero').addEventListener('click', () => {
+      state.isModalOpen = true;
+      stopInputs();
+      drawPreviewsInModal();
+      document.getElementById('characterSelectModal').classList.remove('hidden');
+    });
+
+    // ==========================================================================
+    // DOM & CANVAS
+    // ==========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const hudPlayerBadge = document.getElementById('hudPlayerBadge');
+    const hudPlayersTitle = document.getElementById('hudPlayersTitle');
+    const hudSceneName = document.getElementById('hudSceneName');
+    const hudCheckpoint = document.getElementById('hudCheckpoint');
+    const hudHearts = document.getElementById('hudHearts');
+    const hudRings = document.getElementById('hudRings');
+    const hudEventDate = document.getElementById('hudEventDate');
+    const progressBarFill = document.getElementById('progressBarFill');
+    const floatingHint = document.getElementById('floatingHint');
+    const btnReopenAltar = document.getElementById('btnReopenAltar');
+
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+      state.width = rect.width;
+      state.height = rect.height;
+      const groundRatio = state.currentScene === 0 ? 0.84 : 0.79;
+      state.groundY = Math.max(230, Math.floor(rect.height * groundRatio));
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+
+      const pH = getCharacterHeight(state.selectedHero);
+      const ptH = getCharacterHeight(state.partnerHero);
+      state.player.height = pH;
+      state.player.y = Math.min(state.player.y || (state.groundY - pH), state.groundY - pH);
+      if (state.player.grounded) state.player.y = state.groundY - pH;
+      state.partner.y = state.groundY - ptH;
+
+      if (state.currentScene === 0 && !state.haveMet) {
+        state.partner.x = Math.min(state.width - 150, state.width * 0.56);
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // ==========================================================================
+    // DESENHO DOS CENÁRIOS
+    // ==========================================================================
+    function pxRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawBarScene() {
+      const w = state.width;
+      const h = state.height;
+      const gy = state.groundY;
+
+      if (barBgImage.loaded && barBgImage.img) {
+        ctx.imageSmoothingEnabled = false;
+        const img = barBgImage.img;
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        pxRect(0, 0, w, gy, '#3b2316');
+        pxRect(0, gy, w, h - gy, '#582f0e');
+      }
+
+      if (state.haveMet) {
+        drawExitArrow(w - 58, gy - 115, 'VIAGENS ▶');
+      }
+    }
+
+    function drawTravelScene() {
+      const w = state.width;
+      const gy = state.groundY;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, gy);
+      grad.addColorStop(0, '#f4978e');
+      grad.addColorStop(0.55, '#ffd166');
+      grad.addColorStop(1, '#90e0ef');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, gy);
+
+      pxRect(w * 0.72 - 32, gy - 150, 64, 64, '#fff3b0');
+
+      pxRect(0, gy - 75, w, 45, '#0096c7');
+      pxRect(0, gy - 68, w, 8, '#48cae4');
+
+      [w * 0.16, w * 0.84].forEach((cx) => {
+        pxRect(cx - 6, gy - 140, 12, 140, '#7f4f24');
+        pxRect(cx - 46, gy - 152, 92, 16, '#588157');
+        pxRect(cx - 32, gy - 166, 64, 16, '#8ac926');
+      });
+
+      drawMilestoneSign(w * 0.62, gy, 'MARCO 2', 'Viagens', state.visitedCheckpoints.has(1));
+
+      pxRect(0, gy - 30, w, state.height - gy + 30, '#f4d58d');
+      pxRect(0, gy, w, 8, '#e9c46a');
+
+      drawExitArrow(w - 58, gy - 115, 'PEDIDO ▶');
+    }
+
+    function drawProposalScene() {
+      const w = state.width;
+      const gy = state.groundY;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, gy);
+      grad.addColorStop(0, '#101935');
+      grad.addColorStop(0.6, '#23395b');
+      grad.addColorStop(1, '#406e8e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, gy);
+
+      pxRect(w * 0.22, 46, 36, 36, '#fff3b0');
+      for (let i = 0; i < 18; i++) {
+        const sx = ((i * 97) % (w - 40)) + 20;
+        const sy = 25 + ((i * 53) % (gy - 160));
+        if (Math.sin(state.time * 4 + i) > -0.3) {
+          pxRect(sx, sy, 4, 4, '#fff8eb');
+        }
+      }
+
+      for (let x = 40; x < w - 40; x += 48) {
+        const sag = Math.sin((x / w) * Math.PI) * 28;
+        pxRect(x, 110 + sag, 6, 8, '#ffd166');
+      }
+
+      drawMilestoneSign(w * 0.64, gy, 'MARCO 3', 'O Pedido', state.visitedCheckpoints.has(2));
+
+      pxRect(0, gy, w, 14, '#386641');
+      pxRect(0, gy + 14, w, state.height - gy - 14, '#283618');
+
+      drawExitArrow(w - 58, gy - 115, 'ALTAR ▶');
+    }
+
+    function drawWeddingScene() {
+      const w = state.width;
+      const gy = state.groundY;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, gy);
+      grad.addColorStop(0, '#ffd6e0');
+      grad.addColorStop(0.55, '#ffe5ec');
+      grad.addColorStop(1, '#fff3b0');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, gy);
+
+      pxRect(0, gy, w, 14, '#70a943');
+      pxRect(0, gy + 14, w, state.height - gy - 14, '#6c584c');
+
+      const ax = w * 0.68;
+      pxRect(w * 0.22, gy - 2, ax - w * 0.22 + 70, 6, '#c9184a');
+
+      pxRect(ax - 62, gy - 132, 12, 132, '#fff8eb');
+      pxRect(ax + 50, gy - 132, 12, 132, '#fff8eb');
+      pxRect(ax - 68, gy - 144, 136, 15, '#fff8eb');
+
+      const flowerCols = ['#ff85a1', '#ffc8dd', '#ffd166', '#8ac926'];
+      for (let fx = ax - 66; fx <= ax + 60; fx += 16) {
+        pxRect(fx, gy - 150, 12, 12, flowerCols[Math.abs(Math.round(fx)) % flowerCols.length]);
+      }
+
+      const bx = ax + 96;
+      const bob = state.chestOpened ? 0 : Math.sin(state.time * 5) * 3;
+      pxRect(bx - 20, gy - 32 + bob, 40, 32, '#9c6644');
+      pxRect(bx - 20, gy - 32 + bob, 40, 4, '#2c1e16');
+      pxRect(bx - 6, gy - 22 + bob, 12, 10, '#ffd166');
+
+      ctx.fillStyle = '#2c1e16';
+      ctx.font = 'bold 9px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('ALTAR & RSVP', ax, gy - 160);
+    }
+
+    function drawMilestoneSign(sx, gy, topText, subText, visited) {
+      pxRect(sx - 6, gy - 54, 12, 54, '#6f4518');
+      pxRect(sx - 54, gy - 92, 108, 42, visited ? '#fff3dc' : '#f4d58d');
+      pxRect(sx - 54, gy - 92, 108, 4, '#2c1e16');
+      pxRect(sx - 54, gy - 54, 108, 4, '#2c1e16');
+      ctx.fillStyle = '#2c1e16';
+      ctx.font = 'bold 9px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(topText, sx, gy - 73);
+      ctx.font = '600 11px "Inter", sans-serif';
+      ctx.fillText(subText, sx, gy - 58);
+    }
+
+    function drawExitArrow(x, y, label) {
+      const bounce = Math.sin(state.time * 5) * 5;
+      pxRect(x - 46 + bounce, y - 14, 92, 24, '#2c1e16');
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 8px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + bounce, y + 2);
+    }
+
+    function drawCollectibles() {
+      const list = state.sceneCollectibles[state.currentScene] || [];
+      list.forEach((item) => {
+        if (item.collected) return;
+        const sx = state.width * item.rx;
+        const bob = Math.sin(state.time * 4.5 + sx * 0.02) * 5;
+        const sy = state.groundY + item.offsetY + bob;
+
+        if (item.type === 'heart') {
+          pxRect(sx - 10, sy - 6, 8, 6, '#ff4d6d');
+          pxRect(sx + 2, sy - 6, 8, 6, '#ff4d6d');
+          pxRect(sx - 12, sy - 2, 24, 8, '#ff4d6d');
+          pxRect(sx - 8, sy + 6, 16, 5, '#c9184a');
+          pxRect(sx - 4, sy + 11, 8, 4, '#a4133c');
+        } else {
+          pxRect(sx - 10, sy - 8, 20, 4, '#ffd166');
+          pxRect(sx - 10, sy + 6, 20, 4, '#ffd166');
+          pxRect(sx - 12, sy - 4, 4, 10, '#f4a261');
+          pxRect(sx + 8, sy - 4, 4, 10, '#f4a261');
+          pxRect(sx - 5, sy - 14, 10, 6, '#90e0ef');
+        }
+      });
+    }
+
+    function drawSpriteCharacter(heroKey, x, y, facing, animState, frameIndex) {
+      const w = state.player.width;
+      const targetH = getCharacterHeight(heroKey);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, state.groundY + 2, 30, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const heroAnims = ANIMATIONS[heroKey];
+      const anim = heroAnims[animState] || heroAnims.idle;
+      const entry = loadSpriteSheet(anim.src, anim.fallbackSrc || null);
+
+      if (!entry.loaded || !entry.canvas) {
+        ctx.fillStyle = heroKey === 'janino' ? '#5fa8d3' : '#ff758f';
+        ctx.fillRect(Math.round(x + 14), Math.round(state.groundY - targetH), 48, targetH);
+        return;
+      }
+
+      const frameW = entry.canvas.width / anim.cols;
+      const frameH = entry.canvas.height / anim.rows;
+      const globalFrame = anim.startFrame + (frameIndex % anim.frameCount);
+      const col = globalFrame % anim.cols;
+      const row = Math.floor(globalFrame / anim.cols);
+
+      const scale = targetH / frameH;
+      const dw = frameW * scale;
+      const dh = targetH;
+      const footOffset = anim.footOffsetY || 0;
+
+      ctx.save();
+      ctx.translate(Math.round(x + w / 2), Math.round(y + targetH + footOffset));
+      ctx.scale(facing, 1);
+      ctx.drawImage(
+        entry.canvas,
+        col * frameW, row * frameH, frameW, frameH,
+        -dw / 2, -dh, dw, dh
+      );
+      ctx.restore();
+    }
+
+    function drawCharacters() {
+      const p = state.player;
+      const pt = state.partner;
+      const pH = getCharacterHeight(state.selectedHero);
+      const ptH = getCharacterHeight(state.partnerHero);
+
+      drawSpriteCharacter(state.partnerHero, pt.x, pt.y, pt.facing, pt.animState, pt.frameIndex);
+
+      if (state.currentScene === 0 && !state.haveMet) {
+        const bob = Math.sin(state.time * 4) * 4;
+        pxRect(pt.x + 36, pt.y - 20 + bob, 16, 13, '#ff4d6d');
+        ctx.fillStyle = '#fff8eb';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♥', pt.x + 44, pt.y - 10 + bob);
+      }
+
+      drawSpriteCharacter(state.selectedHero, p.x, p.y, p.facing, p.animState, p.frameIndex);
+    }
+
+    function drawParticlesAndTexts() {
+      state.particles.forEach((pt) => {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), Math.round(pt.size), Math.round(pt.size));
+      });
+
+      state.floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
+        ctx.font = 'bold 11px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#2c1e16';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    // ==========================================================================
+    // FÍSICA E ANIMAÇÃO
+    // ==========================================================================
+    function spawnBurst(x, y, colors, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 55 + Math.random() * 110;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          size: 4 + Math.floor(Math.random() * 5),
+          color: colors[i % colors.length],
+          life: 0.55 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#ffd166') {
+      state.floatingTexts.push({ x, y, text, color, alpha: 1, vy: -34 });
+    }
+
+    function triggerJump() {
+      if (state.isModalOpen) return;
+      const p = state.player;
+      if (p.grounded) {
+        p.vy = p.jumpForce;
+        p.grounded = false;
+        p.idleTimer = 0;
+        RetroAudio.jump();
+      }
+    }
+
+    function setEntityAnimState(entity, desiredState) {
+      if (entity.animState !== desiredState) {
+        entity.animState = desiredState;
+        entity.frameIndex = 0;
+        entity.frameTimer = 0;
+      }
+    }
+
+    function triggerCelebrate(duration = 1.6) {
+      state.celebrateTimer = Math.max(state.celebrateTimer, duration);
+      setEntityAnimState(state.player, 'celebrate');
+      setEntityAnimState(state.partner, 'celebrate');
+    }
+
+    function advanceAnimation(entity, heroKey, dt) {
+      const anim = ANIMATIONS[heroKey][entity.animState] || ANIMATIONS[heroKey].idle;
+      if (anim.frameCount <= 1) {
+        entity.frameIndex = 0;
+        entity.frameTimer = 0;
+        return;
+      }
+      entity.frameTimer += dt;
+      const step = 1 / (anim.fps || 10);
+      while (entity.frameTimer >= step) {
+        entity.frameTimer -= step;
+        entity.frameIndex = (entity.frameIndex + 1) % anim.frameCount;
+      }
+    }
+
+    function updateEntityIdlePose(entity, isStationaryOnGround, dt) {
+      if (!isStationaryOnGround) {
+        entity.idleTimer = 0;
+        return;
+      }
+      entity.idleTimer += dt;
+      if (state.celebrateTimer > 0 || entity.idleTimer >= IDLE_POSE_DELAY) {
+        setEntityAnimState(entity, 'celebrate');
+      } else {
+        setEntityAnimState(entity, 'idle');
+      }
+    }
+
+    function updatePhysics(dt) {
+      state.time += dt;
+
+      if (state.celebrateTimer > 0) {
+        state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
+      }
+
+      state.particles = state.particles.filter((pt) => {
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 260 * dt;
+        return pt.life > 0;
+      });
+
+      state.floatingTexts = state.floatingTexts.filter((ft) => {
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 0.85;
+        return ft.alpha > 0;
+      });
+
+      if (state.isModalOpen) {
+        setEntityAnimState(state.player, state.celebrateTimer > 0 ? 'celebrate' : 'idle');
+        setEntityAnimState(state.partner, state.celebrateTimer > 0 ? 'celebrate' : 'idle');
+        advanceAnimation(state.player, state.selectedHero, dt);
+        advanceAnimation(state.partner, state.partnerHero, dt);
+        return;
+      }
+
+      const p = state.player;
+      const pt = state.partner;
+      const pH = getCharacterHeight(state.selectedHero);
+      const ptH = getCharacterHeight(state.partnerHero);
+      p.height = pH;
+
+      let moveDir = 0;
+
+      if (state.input.left) moveDir -= 1;
+      if (state.input.right) moveDir += 1;
+
+      if (moveDir === 0 && state.input.pointerDragging && state.input.pointerTargetX !== null) {
+        const diff = state.input.pointerTargetX - (p.x + p.width / 2);
+        if (Math.abs(diff) > 14) moveDir = diff > 0 ? 1 : -1;
+      }
+
+      const isMoving = moveDir !== 0;
+      if (isMoving) {
+        state.celebrateTimer = 0;
+        p.idleTimer = 0;
+        p.facing = moveDir;
+        p.x += moveDir * p.speed * dt;
+      }
+
+      p.vy += 1380 * dt;
+      p.y += p.vy * dt;
+      const floorY = state.groundY - pH;
+      if (p.y >= floorY) {
+        p.y = floorY;
+        p.vy = 0;
+        p.grounded = true;
+      }
+
+      if (state.currentScene === 0 && !state.haveMet) {
+        p.x = Math.max(24, Math.min(pt.x - 52, p.x));
+        if (!p.grounded) {
+          setEntityAnimState(p, 'idle');
+        } else if (isMoving) {
+          setEntityAnimState(p, 'walk');
+        } else {
+          updateEntityIdlePose(p, true, dt);
+        }
+
+        updateEntityIdlePose(pt, true, dt);
+        pt.y = state.groundY - ptH;
+        pt.facing = -1;
+
+        if (Math.abs(p.x - pt.x) <= 64) {
+          state.haveMet = true;
+          stopInputs();
+          triggerCelebrate(2.4);
+          spawnBurst((p.x + pt.x) / 2 + 40, p.y + 30, ['#ff4d6d', '#ffd166', '#fff8eb'], 20);
+          openCheckpointModal(0);
+        }
+      } else {
+        const followOffset = p.facing === 1 ? -68 : 68;
+        const targetPartnerX = p.x + followOffset;
+        const distPartner = targetPartnerX - pt.x;
+        let partnerMoving = false;
+
+        if (Math.abs(distPartner) > 3) {
+          const step = Math.sign(distPartner) * Math.min(Math.abs(distPartner), p.speed * dt);
+          pt.x += step;
+          partnerMoving = true;
+          pt.idleTimer = 0;
+          pt.facing = distPartner > 0 ? 1 : -1;
+        } else {
+          pt.x = targetPartnerX;
+          pt.facing = p.facing;
+        }
+        pt.y = state.groundY - ptH - (floorY - p.y);
+
+        if (!p.grounded) {
+          setEntityAnimState(p, 'idle');
+        } else if (isMoving) {
+          setEntityAnimState(p, 'walk');
+        } else {
+          updateEntityIdlePose(p, true, dt);
+        }
+
+        if (!p.grounded) {
+          setEntityAnimState(pt, 'idle');
+        } else if (partnerMoving) {
+          setEntityAnimState(pt, 'walk');
+        } else {
+          updateEntityIdlePose(pt, true, dt);
+        }
+      }
+
+      advanceAnimation(p, state.selectedHero, dt);
+      advanceAnimation(pt, state.partnerHero, dt);
+
+      const pCenterX = p.x + p.width / 2;
+      const pCenterY = p.y + pH / 2;
+      const currentItems = state.sceneCollectibles[state.currentScene] || [];
+
+      currentItems.forEach((item) => {
+        if (item.collected) return;
+        const ix = state.width * item.rx;
+        const iy = state.groundY + item.offsetY;
+        if (Math.hypot(pCenterX - ix, pCenterY - iy) < 52) {
+          item.collected = true;
+          if (item.type === 'heart') {
+            state.heartsCollected += 1;
+            RetroAudio.collectHeart();
+            spawnBurst(ix, iy, ['#ff4d6d', '#ff85a1', '#fff8eb'], 10);
+            addFloatingText(ix, iy - 14, '+1 ♥', '#ff758f');
+          } else {
+            state.ringsCollected += 1;
+            RetroAudio.collectRing();
+            triggerCelebrate(1.4);
+            spawnBurst(ix, iy, ['#ffd166', '#90e0ef', '#fff8eb'], 12);
+            addFloatingText(ix, iy - 14, '+1 💍', '#ffd166');
+          }
+          updateHud();
+        }
+      });
+
+      if (state.currentScene === 1 && !state.visitedCheckpoints.has(1)) {
+        if (Math.abs(pCenterX - state.width * 0.62) < 48) {
+          stopInputs();
+          triggerCelebrate(2.0);
+          openCheckpointModal(1);
+        }
+      } else if (state.currentScene === 2 && !state.visitedCheckpoints.has(2)) {
+        if (Math.abs(pCenterX - state.width * 0.64) < 48) {
+          stopInputs();
+          triggerCelebrate(2.0);
+          openCheckpointModal(2);
+        }
+      } else if (state.currentScene === 3 && !state.chestOpened) {
+        if (Math.abs(pCenterX - (state.width * 0.68 + 40)) < 60) {
+          stopInputs();
+          triggerCelebrate(3.2);
+          openAltarModal();
+        }
+      }
+
+      if (state.haveMet && p.x > state.width - 64 && state.currentScene < SCENES.length - 1) {
+        RetroAudio.sceneChange();
+        setupScene(state.currentScene + 1, 'left');
+      } else if (p.x < 24 && state.currentScene > 0) {
+        RetroAudio.sceneChange();
+        setupScene(state.currentScene - 1, 'right');
+      } else {
+        p.x = Math.max(24, Math.min(state.width - 64, p.x));
+      }
+
+      updateHud();
+    }
+
+    function stopInputs() {
+      state.input.left = false;
+      state.input.right = false;
+      state.input.pointerDragging = false;
+    }
+
+    function updateHud() {
+      const heroLabel = state.selectedHero === 'janino' ? 'JANINO' : 'HELLEM';
+      hudPlayerBadge.textContent = state.haveMet ? '1&2' : heroLabel;
+      hudPlayersTitle.textContent = state.haveMet
+        ? 'JANINO & HELLEM • JUNTOS ATÉ O ALTAR'
+        : `JOGANDO COM ${heroLabel} • RUMO AO BAR`;
+
+      const scene = SCENES[state.currentScene];
+      hudSceneName.textContent = scene.name;
+      hudCheckpoint.textContent = `CENA: ${state.currentScene + 1}/${SCENES.length}`;
+      hudHearts.textContent = String(state.heartsCollected);
+      hudRings.textContent = String(state.ringsCollected);
+      hudEventDate.textContent = config.eventDate;
+
+      if (state.currentScene === 0 && !state.haveMet) {
+        floatingHint.textContent = scene.hintSolo;
+      } else {
+        floatingHint.textContent = scene.hintTogether;
+      }
+
+      const sceneProgress = ((state.currentScene + state.player.x / Math.max(1, state.width)) / SCENES.length) * 100;
+      progressBarFill.style.width = `${Math.max(6, Math.min(100, Math.round(sceneProgress)))}%`;
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, state.width, state.height);
+
+      if (state.currentScene === 0) drawBarScene();
+      else if (state.currentScene === 1) drawTravelScene();
+      else if (state.currentScene === 2) drawProposalScene();
+      else drawWeddingScene();
+
+      drawCollectibles();
+      drawCharacters();
+      drawParticlesAndTexts();
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameLoop.lastTime) gameLoop.lastTime = timestamp;
+      const dt = Math.min(0.05, Math.max(0.001, (timestamp - gameLoop.lastTime) / 1000));
+      gameLoop.lastTime = timestamp;
+
+      updatePhysics(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==========================================================================
+    // MODAIS E CONTROLES
+    // ==========================================================================
+    function openCheckpointModal(cpIndex) {
+      const cfgItem = config.checkpoints[cpIndex];
+      if (!cfgItem) return;
+
+      state.isModalOpen = true;
+      state.visitedCheckpoints.add(cpIndex);
+      RetroAudio.openBalloon();
+      updateHud();
+
+      document.getElementById('cpBadge').textContent = cfgItem.badge;
+      document.getElementById('cpTitle').textContent = cfgItem.title;
+      document.getElementById('cpDateCaption').textContent = cfgItem.dateCaption || 'Nossa história';
+      document.getElementById('cpStoryText').textContent = cfgItem.story;
+      document.getElementById('cpFunNoteText').textContent = cfgItem.funNote || '';
+
+      const frame = document.getElementById('cpPhotoFrame');
+      frame.style.backgroundColor = cfgItem.themeColor || '#fce8d5';
+      if (cfgItem.photoUrl && cfgItem.photoUrl.trim() !== '') {
+        frame.innerHTML = `<img src="${escapeHtml(cfgItem.photoUrl.trim())}" alt="${escapeHtml(cfgItem.title)}" class="w-full h-full object-cover" />`;
+      } else {
+        frame.innerHTML = `
+          <div class="flex flex-col items-center justify-center p-2 text-center select-none">
+            <div class="text-2xl sm:text-3xl tracking-wider mb-1">${escapeHtml(cfgItem.emojiScene || '💑✨')}</div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#5c4230]">Janino &amp; Hellem</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('btnEditThisCheckpoint').onclick = () => {
+        closeCheckpointModal();
+        openCustomizeModal();
+      };
+
+      document.getElementById('checkpointModal').classList.remove('hidden');
+    }
+
+    function closeCheckpointModal() {
+      document.getElementById('checkpointModal').classList.add('hidden');
+      state.isModalOpen = false;
+      state.player.x = Math.min(state.width - 110, state.player.x + 30);
+    }
+
+    function openAltarModal() {
+      state.isModalOpen = true;
+      state.altarUnlocked = true;
+      if (!state.chestOpened) {
+        state.chestOpened = true;
+        RetroAudio.altarFanfare();
+        spawnBurst(state.width * 0.68 + 96, state.groundY - 25, ['#ffd166', '#ff758f', '#8ac926', '#fff8eb'], 26);
+        addFloatingText(state.width * 0.68 + 96, state.groundY - 75, 'CONVITE ABERTO!', '#ffd166');
+      } else {
+        RetroAudio.blip();
+      }
+
+      document.getElementById('altarDateDisplay').textContent = config.eventDate;
+      document.getElementById('altarVenueDisplay').textContent = config.eventVenue;
+      document.getElementById('infoDrawerBox').classList.add('hidden');
+      btnReopenAltar.classList.remove('hidden');
+      btnReopenAltar.classList.add('flex');
+
+      document.getElementById('altarModal').classList.remove('hidden');
+    }
+
+    function closeAltarModal() {
+      document.getElementById('altarModal').classList.add('hidden');
+      state.isModalOpen = false;
+    }
+
+    function bindHoldButton(btn, keyName) {
+      const start = (e) => {
+        e.preventDefault();
+        state.input[keyName] = true;
+        btn.classList.add('is-pressed');
+        RetroAudio.blip();
+      };
+      const end = (e) => {
+        e.preventDefault();
+        state.input[keyName] = false;
+        btn.classList.remove('is-pressed');
+      };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointerleave', end);
+      btn.addEventListener('pointercancel', end);
+    }
+
+    bindHoldButton(document.getElementById('btnLeft'), 'left');
+    bindHoldButton(document.getElementById('btnRight'), 'right');
+
+    const btnAction = document.getElementById('btnAction');
+    btnAction.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      btnAction.classList.add('is-pressed');
+      if (!state.isModalOpen && state.currentScene === 3 && state.chestOpened) {
+        openAltarModal();
+      } else {
+        triggerJump();
+      }
+    });
+    btnAction.addEventListener('pointerup', () => btnAction.classList.remove('is-pressed'));
+    btnAction.addEventListener('pointerleave', () => btnAction.classList.remove('is-pressed'));
+
+    window.addEventListener('keydown', (e) => {
+      if (state.isModalOpen) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = true;
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = true;
+      else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        triggerJump();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = false;
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = false;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.isModalOpen) return;
+      const rect = canvas.getBoundingClientRect();
+      state.input.pointerDragging = true;
+      state.input.pointerTargetX = e.clientX - rect.left;
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.input.pointerDragging || state.isModalOpen) return;
+      const rect = canvas.getBoundingClientRect();
+      state.input.pointerTargetX = e.clientX - rect.left;
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.input.pointerDragging = false;
+      state.input.pointerTargetX = null;
+    });
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      const active = RetroAudio.toggle();
+      document.getElementById('soundIcon').textContent = active ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = active ? 'Som' : 'Mudo';
+    });
+
+    document.getElementById('btnCloseCheckpoint').addEventListener('click', closeCheckpointModal);
+    document.getElementById('btnContinueJourney').addEventListener('click', closeCheckpointModal);
+    document.getElementById('btnCloseAltar').addEventListener('click', closeAltarModal);
+    btnReopenAltar.addEventListener('click', openAltarModal);
+
+    const infoDrawerBox = document.getElementById('infoDrawerBox');
+    document.getElementById('btnOpenMapInfo').addEventListener('click', () => {
+      RetroAudio.blip();
+      document.getElementById('infoDrawerTitle').textContent = '📍 Localização & Como Chegar';
+      document.getElementById('infoDrawerBody').textContent = `Local previsto: ${config.eventVenue} • Data: ${config.eventDate}.`;
+      const query = encodeURIComponent(config.eventVenue);
+      document.getElementById('infoDrawerExtra').innerHTML = `
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Google Maps ↗</a>
+          <a href="https://waze.com/ul?q=${query}&navigate=yes" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Waze ↗</a>
+        </div>
+      `;
+      infoDrawerBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btnOpenGiftInfo').addEventListener('click', () => {
+      RetroAudio.blip();
+      document.getElementById('infoDrawerTitle').textContent = '🎁 Lista de Presentes';
+      document.getElementById('infoDrawerBody').textContent = config.giftInfo;
+      document.getElementById('infoDrawerExtra').innerHTML = '';
+      infoDrawerBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btnHideInfoDrawer').addEventListener('click', () => infoDrawerBox.classList.add('hidden'));
+
+    let lastWhatsappText = '';
+    document.getElementById('rsvpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('guestName').value.trim();
+      const count = document.getElementById('guestCount').value;
+      const msg = document.getElementById('guestMessage').value.trim();
+      if (!name) return;
+
+      RetroAudio.altarFanfare();
+      const summaryLines = [
+        '💍 Confirmação de Presença — Casamento Janino & Hellem',
+        `Convidado(a): ${name}`,
+        `Quantidade: ${count}`,
+        msg ? `Recado: "${msg}"` : null
+      ].filter(Boolean).join('\n');
+
+      lastWhatsappText = summaryLines;
+      document.getElementById('rsvpConfirmationTitle').textContent = `Que alegria, ${name}! Sua confirmação foi preparada.`;
+      document.getElementById('rsvpSummaryPreview').textContent = summaryLines;
+
+      const cleanPhone = (config.whatsappNumber || '').replace(/\D/g, '');
+      const encodedText = encodeURIComponent(summaryLines);
+      document.getElementById('btnOpenWhatsapp').href = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+
+      document.getElementById('copyBtnText').textContent = 'Copiar resumo para WhatsApp';
+      document.getElementById('rsvpFeedbackBox').classList.remove('hidden');
+    });
+
+    document.getElementById('btnCopyWhatsapp').addEventListener('click', () => {
+      if (!lastWhatsappText) return;
+      navigator.clipboard?.writeText(lastWhatsappText).catch(() => {});
+      document.getElementById('copyBtnText').textContent = 'Resumo copiado! ✔';
+      RetroAudio.blip();
+    });
+
+    function openCustomizeModal() {
+      state.isModalOpen = true;
+      document.getElementById('cfgEventDate').value = config.eventDate;
+      document.getElementById('cfgWhatsapp').value = config.whatsappNumber;
+      document.getElementById('cfgEventVenue').value = config.eventVenue;
+      document.getElementById('cfgGiftInfo').value = config.giftInfo;
+
+      document.getElementById('checkpointEditorList').innerHTML = config.checkpoints.map((cp, idx) => `
+        <div class="bg-[#f7ead4] border-2 border-[#2c1e16] rounded-xl p-3.5 space-y-2.5">
+          <div class="font-pixel text-[10px] text-[#7a4b2a]">CENÁRIO / MARCO ${idx + 1}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">Título</label>
+              <input data-cp-idx="${idx}" data-field="title" type="text" value="${escapeHtml(cp.title)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Legenda / Data</label>
+              <input data-cp-idx="${idx}" data-field="dateCaption" type="text" value="${escapeHtml(cp.dateCaption)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Texto da Memória</label>
+            <textarea data-cp-idx="${idx}" data-field="story" rows="2" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5">${escapeHtml(cp.story)}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">URL de Foto do Casal (opcional)</label>
+            <input data-cp-idx="${idx}" data-field="photoUrl" type="text" placeholder="https://..." value="${escapeHtml(cp.photoUrl || '')}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('customizeModal').classList.remove('hidden');
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customizeModal').classList.add('hidden');
+      state.isModalOpen = false;
+    }
+
+    document.getElementById('btnOpenCustomize').addEventListener('click', openCustomizeModal);
+    document.getElementById('btnCloseCustomize').addEventListener('click', closeCustomizeModal);
+
+    document.getElementById('btnSaveCustomize').addEventListener('click', () => {
+      config.eventDate = document.getElementById('cfgEventDate').value.trim() || DEFAULT_CONFIG.eventDate;
+      config.whatsappNumber = document.getElementById('cfgWhatsapp').value.trim();
+      config.eventVenue = document.getElementById('cfgEventVenue').value.trim() || DEFAULT_CONFIG.eventVenue;
+      config.giftInfo = document.getElementById('cfgGiftInfo').value.trim() || DEFAULT_CONFIG.giftInfo;
+
+      document.querySelectorAll('#checkpointEditorList [data-cp-idx]').forEach((el) => {
+        const idx = Number(el.getAttribute('data-cp-idx'));
+        const field = el.getAttribute('data-field');
+        if (config.checkpoints[idx] && field) config.checkpoints[idx][field] = el.value;
+      });
+
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (err) {}
+      updateHud();
+      RetroAudio.collectRing();
+      closeCustomizeModal();
+    });
+
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      config = cloneDefaultConfig();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      updateHud();
+      openCustomizeModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('load', () => {
+      preloadAllSprites();
+      buildSceneCollectibles();
+      resizeCanvas();
+      setupScene(0, 'start');
+      drawPreviewsInModal();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
