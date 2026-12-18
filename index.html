@@ -218,7 +218,7 @@
               <div>
                 <div class="font-pixel text-xs text-[#1d3557]">JOGAR COM JANINO</div>
                 <p class="text-xs text-[#3d5a80] mt-1">
-                  Comece caminhando até o bar onde Hellem está esperando.
+                  O bar rola até você encontrar Hellem no balcão.
                 </p>
               </div>
             </button>
@@ -234,7 +234,7 @@
               <div>
                 <div class="font-pixel text-xs text-[#800f2f]">JOGAR COM HELLEM</div>
                 <p class="text-xs text-[#a4133c] mt-1">
-                  Comece caminhando até o bar onde Janino está esperando.
+                  O bar rola até você encontrar Janino no balcão.
                 </p>
               </div>
             </button>
@@ -565,7 +565,7 @@
       <button
         id="btnLeft"
         type="button"
-        aria-label="Andar para a esquerda"
+        aria-label="Voltar cenário"
         class="pixel-btn bg-[#fff3dc] text-[#2c1e16] rounded-xl w-14 h-12 sm:w-16 sm:h-12 flex items-center justify-center font-pixel text-base sm:text-lg"
       >
         ◀
@@ -573,7 +573,7 @@
       <button
         id="btnRight"
         type="button"
-        aria-label="Andar para a direita"
+        aria-label="Avançar cenário"
         class="pixel-btn bg-[#fff3dc] text-[#2c1e16] rounded-xl w-14 h-12 sm:w-16 sm:h-12 flex items-center justify-center font-pixel text-base sm:text-lg"
       >
         ▶
@@ -585,7 +585,7 @@
         <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#ff758f] via-[#ffd166] to-[#8ac926] transition-all duration-150" style="width: 10%;"></div>
       </div>
       <span class="text-[11px] text-[#e8d5b7] mt-1">
-        Teclado: <strong class="text-[#fff6e5]">← / →</strong> ou <strong class="text-[#fff6e5]">A / D</strong> andar • <strong class="text-[#fff6e5]">Espaço / ↑</strong> pular &amp; interagir
+        Teclado: <strong class="text-[#fff6e5]">← / →</strong> ou <strong class="text-[#fff6e5]">A / D</strong> rolar cenário • <strong class="text-[#fff6e5]">Espaço / ↑</strong> pular &amp; interagir
       </span>
     </div>
 
@@ -634,7 +634,7 @@
         {
           id: 3,
           badge: 'CENÁRIO 3 • MARCO 3',
-          title: 'O Pedido Até o Altar',
+          title: 'O Pedido Sob as Estrelas',
           dateCaption: 'Sob as estrelas: "Sim!"',
           story: 'Sob o céu estrelado, o coração acelerou, veio a pergunta mais importante e o "sim" abriu as portas para o grande dia que vamos celebrar com vocês.',
           funNote: 'Próxima parada: o altar do casamento!',
@@ -675,84 +675,26 @@
 
     let config = loadConfig();
 
-    // ==========================================================================
-    // SPRITES EM FAIXA ÚNICA (1 LINHA) + POSE QUANDO PARADO + REMOÇÃO DE FUNDO
-    // ==========================================================================
-    const CHARACTER_RENDER_HEIGHT = {
-      janino: 152,
-      hellem: 148
-    };
-
-    // Ajuste de zoom do cenário do bar (< 1 afasta o zoom)
-    const BAR_ZOOM_OUT = 0.94;
-
+    const CHARACTER_RENDER_HEIGHT = { janino: 152, hellem: 148 };
+    const WORLD_LENGTH = 1500;
     const IDLE_POSE_DELAY = 2.4;
 
     const ANIMATIONS = {
       hellem: {
-        idle: {
-          src: 'assets/hellemmov.png',
-          cols: 8,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 1,
-          fps: 4,
-          footOffsetY: 2
-        },
-        walk: {
-          src: 'assets/hellemmov.png',
-          cols: 8,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 8,
-          fps: 10,
-          footOffsetY: 2
-        },
-        celebrate: {
-          src: 'assets/Hellemstop.png',
-          cols: 8,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 8,
-          fps: 8,
-          footOffsetY: 2
-        }
+        idle: { src: 'assets/hellemmov.png', cols: 8, rows: 1, startFrame: 0, frameCount: 1, fps: 4, footOffsetY: 2 },
+        walk: { src: 'assets/hellemmov.png', cols: 8, rows: 1, startFrame: 0, frameCount: 8, fps: 10, footOffsetY: 2 },
+        celebrate: { src: 'assets/Hellemstop.png', cols: 8, rows: 1, startFrame: 0, frameCount: 8, fps: 8, footOffsetY: 2 }
       },
       janino: {
-        idle: {
-          src: 'assets/janinomov.png',
-          cols: 10,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 1,
-          fps: 4,
-          footOffsetY: 2
-        },
-        walk: {
-          src: 'assets/janinomov.png',
-          cols: 10,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 10,
-          fps: 10,
-          footOffsetY: 2
-        },
-        celebrate: {
-          src: 'assets/janinostop.png',
-          cols: 8,
-          rows: 1,
-          startFrame: 0,
-          frameCount: 8,
-          fps: 8,
-          footOffsetY: 2
-        }
+        idle: { src: 'assets/janinomov.png', cols: 10, rows: 1, startFrame: 0, frameCount: 1, fps: 4, footOffsetY: 2 },
+        walk: { src: 'assets/janinomov.png', cols: 10, rows: 1, startFrame: 0, frameCount: 10, fps: 10, footOffsetY: 2 },
+        celebrate: { src: 'assets/janinostop.png', cols: 8, rows: 1, startFrame: 0, frameCount: 8, fps: 8, footOffsetY: 2 }
       }
     };
 
     const spriteCache = new Map();
-
-    // Fundo do Cenário 1 (Bar Retrô em Pixel Art)
     const barBgImage = { img: null, loaded: false };
+
     function preloadBarBackground() {
       if (barBgImage.img) return;
       const img = new Image();
@@ -774,23 +716,15 @@
 
       const imageData = octx.getImageData(0, 0, off.width, off.height);
       const data = imageData.data;
-
       const w = off.width;
       const h = off.height;
       const visited = new Uint8Array(w * h);
       const queue = [];
 
       const isBgNearWhite = (idx) =>
-        data[idx] >= whiteThreshold &&
-        data[idx + 1] >= whiteThreshold &&
-        data[idx + 2] >= whiteThreshold &&
-        data[idx + 3] > 10;
-
+        data[idx] >= whiteThreshold && data[idx + 1] >= whiteThreshold && data[idx + 2] >= whiteThreshold && data[idx + 3] > 10;
       const isBgNearBlack = (idx) =>
-        data[idx] <= blackThreshold &&
-        data[idx + 1] <= blackThreshold &&
-        data[idx + 2] <= blackThreshold &&
-        data[idx + 3] > 10;
+        data[idx] <= blackThreshold && data[idx + 1] <= blackThreshold && data[idx + 2] <= blackThreshold && data[idx + 3] > 10;
 
       let borderSamples = 0;
       let darkSamples = 0;
@@ -801,8 +735,7 @@
         if (data[topIdx] <= 24 && data[topIdx + 1] <= 24 && data[topIdx + 2] <= 24) darkSamples++;
         if (data[botIdx] <= 24 && data[botIdx + 1] <= 24 && data[botIdx + 2] <= 24) darkSamples++;
       }
-      const removeDarkBg = darkSamples > borderSamples * 0.6;
-      const matcher = removeDarkBg ? isBgNearBlack : isBgNearWhite;
+      const matcher = (darkSamples > borderSamples * 0.6) ? isBgNearBlack : isBgNearWhite;
 
       for (let x = 0; x < w; x++) {
         queue.push(x);
@@ -820,7 +753,6 @@
         visited[p] = 1;
         const idx = p * 4;
         if (!matcher(idx)) continue;
-
         data[idx + 3] = 0;
         const x = p % w;
         const y = (p - x) / w;
@@ -836,12 +768,7 @@
 
     function loadSpriteSheet(src, fallbackSrc = null) {
       if (spriteCache.has(src)) return spriteCache.get(src);
-
-      const entry = {
-        canvas: null,
-        loaded: false,
-        failed: false
-      };
+      const entry = { canvas: null, loaded: false, failed: false };
       spriteCache.set(src, entry);
 
       const img = new Image();
@@ -875,9 +802,7 @@
     function preloadAllSprites() {
       preloadBarBackground();
       Object.values(ANIMATIONS).forEach((heroAnims) => {
-        Object.values(heroAnims).forEach((anim) => {
-          loadSpriteSheet(anim.src, anim.fallbackSrc || null);
-        });
+        Object.values(heroAnims).forEach((anim) => loadSpriteSheet(anim.src, anim.fallbackSrc || null));
       });
     }
 
@@ -892,29 +817,20 @@
         const anim = ANIMATIONS[hero].idle;
         const entry = loadSpriteSheet(anim.src, anim.fallbackSrc || null);
         if (!entry.loaded || !entry.canvas) return;
-
         const pctx = c.getContext('2d');
         pctx.imageSmoothingEnabled = false;
         pctx.clearRect(0, 0, c.width, c.height);
-
         const frameW = entry.canvas.width / anim.cols;
         const frameH = entry.canvas.height / anim.rows;
         const col = anim.startFrame % anim.cols;
         const row = Math.floor(anim.startFrame / anim.cols);
-
         const scale = Math.min(c.width / frameW, c.height / frameH) * 0.92;
         const dw = frameW * scale;
         const dh = frameH * scale;
-        const dx = (c.width - dw) / 2;
-        const dy = (c.height - dh) / 2;
-
-        pctx.drawImage(entry.canvas, col * frameW, row * frameH, frameW, frameH, dx, dy, dw, dh);
+        pctx.drawImage(entry.canvas, col * frameW, row * frameH, frameW, frameH, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
       });
     }
 
-    // ==========================================================================
-    // ÁUDIO RETRÔ (WEB AUDIO API)
-    // ==========================================================================
     const RetroAudio = (() => {
       let ctx = null;
       let enabled = true;
@@ -951,10 +867,7 @@
         isEnabled: () => enabled,
         toggle() {
           enabled = !enabled;
-          if (enabled) {
-            ensureContext();
-            this.blip();
-          }
+          if (enabled) { ensureContext(); this.blip(); }
           return enabled;
         },
         blip() { playTone(520, 0.07, 'square', 0.045); },
@@ -977,53 +890,33 @@
           playTone(523.25, 0.14, 'triangle', 0.065, 0.08);
         },
         altarFanfare() {
-          const notes = [
+          [
             { f: 523.25, d: 0.12, t: 0 },
             { f: 659.25, d: 0.12, t: 0.11 },
             { f: 783.99, d: 0.14, t: 0.22 },
             { f: 1046.5, d: 0.35, t: 0.35 }
-          ];
-          notes.forEach((n) => playTone(n.f, n.d, 'triangle', 0.08, n.t));
+          ].forEach((n) => playTone(n.f, n.d, 'triangle', 0.08, n.t));
         }
       };
     })();
 
-    // ==========================================================================
-    // CENÁRIOS E ESTADO DO JOGO
-    // ==========================================================================
     const SCENES = [
-      {
-        id: 'bar',
-        name: 'Cenário 1: O Encontro no Bar',
-        hintSolo: 'Caminhe até o balcão do bar para encontrar seu par!',
-        hintTogether: 'Vocês se encontraram! Siga para a porta à direita ➔'
-      },
-      {
-        id: 'viagens',
-        name: 'Cenário 2: Viagens & Aventuras',
-        hintTogether: 'Caminhem juntos pela praia até a placa do Marco 2!'
-      },
-      {
-        id: 'pedido',
-        name: 'Cenário 3: O Pedido Sob as Estrelas',
-        hintTogether: 'Avancem pelo jardim iluminado até o Marco 3!'
-      },
-      {
-        id: 'casamento',
-        name: 'Cenário Final: O Altar do Casamento',
-        hintTogether: 'Cheguem juntos ao arco floral e abram o convite & RSVP!'
-      }
+      { id: 'bar', name: 'Cenário 1: O Encontro no Bar', hintSolo: 'Segure ▶ para o bar rolar até seu par!', hintTogether: 'Vocês se encontraram! Sigam juntos ▶ até a saída do bar' },
+      { id: 'viagens', name: 'Cenário 2: Viagens & Aventuras', hintTogether: 'Sigam juntos ▶ pela praia até o Marco 2!' },
+      { id: 'pedido', name: 'Cenário 3: O Pedido Sob as Estrelas', hintTogether: 'Sigam juntos ▶ até o Marco 3!' },
+      { id: 'casamento', name: 'Cenário Final: O Altar do Casamento', hintTogether: 'Sigam juntos ▶ até o arco floral para abrir o convite & RSVP!' }
     ];
 
     const state = {
-      width: 960,
-      height: 540,
-      groundY: 420,
+      width: 420,
+      height: 640,
+      groundY: 540,
       time: 0,
       isModalOpen: true,
       selectedHero: 'janino',
       partnerHero: 'hellem',
       currentScene: 0,
+      worldScrollX: 0,
       haveMet: false,
       altarUnlocked: false,
       chestOpened: false,
@@ -1033,12 +926,12 @@
       visitedCheckpoints: new Set(),
       sceneCollectibles: [[], [], [], []],
       player: {
-        x: 110,
+        screenX: 140,
         y: 0,
         vy: 0,
         width: 88,
         height: 152,
-        speed: 255,
+        scrollSpeed: 240,
         jumpForce: -550,
         grounded: false,
         facing: 1,
@@ -1048,7 +941,7 @@
         frameIndex: 0
       },
       partner: {
-        x: 560,
+        worldX: 560,
         y: 0,
         facing: -1,
         animState: 'idle',
@@ -1060,7 +953,7 @@
         left: false,
         right: false,
         pointerDragging: false,
-        pointerTargetX: null
+        pointerDir: 0
       },
       particles: [],
       floatingTexts: []
@@ -1075,22 +968,22 @@
     function buildSceneCollectibles() {
       state.sceneCollectibles = [
         [
-          { type: 'heart', rx: 0.28, offsetY: -85, collected: false },
-          { type: 'ring',  rx: 0.44, offsetY: -120, collected: false }
+          { type: 'heart', worldX: 320, offsetY: -85, collected: false },
+          { type: 'ring',  worldX: 460, offsetY: -120, collected: false }
         ],
         [
-          { type: 'heart', rx: 0.28, offsetY: -75, collected: false },
-          { type: 'ring',  rx: 0.50, offsetY: -110, collected: false },
-          { type: 'heart', rx: 0.76, offsetY: -75, collected: false }
+          { type: 'heart', worldX: 340, offsetY: -75, collected: false },
+          { type: 'ring',  worldX: 660, offsetY: -110, collected: false },
+          { type: 'heart', worldX: 1120, offsetY: -75, collected: false }
         ],
         [
-          { type: 'ring',  rx: 0.30, offsetY: -85, collected: false },
-          { type: 'heart', rx: 0.52, offsetY: -115, collected: false },
-          { type: 'ring',  rx: 0.78, offsetY: -80, collected: false }
+          { type: 'ring',  worldX: 360, offsetY: -85, collected: false },
+          { type: 'heart', worldX: 720, offsetY: -115, collected: false },
+          { type: 'ring',  worldX: 1160, offsetY: -80, collected: false }
         ],
         [
-          { type: 'heart', rx: 0.26, offsetY: -75, collected: false },
-          { type: 'ring',  rx: 0.44, offsetY: -105, collected: false }
+          { type: 'heart', worldX: 320, offsetY: -75, collected: false },
+          { type: 'ring',  worldX: 640, offsetY: -105, collected: false }
         ]
       ];
     }
@@ -1108,51 +1001,43 @@
       state.visitedCheckpoints.clear();
       buildSceneCollectibles();
 
-      setupScene(0, 'start');
+      setupScene(0, 0);
       document.getElementById('characterSelectModal').classList.add('hidden');
       state.isModalOpen = false;
       RetroAudio.openBalloon();
       updateHud();
     };
 
-    function setupScene(sceneIndex, entrySide = 'left') {
+    function setupScene(sceneIndex, startScroll = 0) {
       state.currentScene = sceneIndex;
+      state.worldScrollX = startScroll;
       resizeCanvas();
 
       const p = state.player;
-      const activeH = getCharacterHeight(state.selectedHero);
-      p.height = activeH;
+      const pH = getCharacterHeight(state.selectedHero);
+      p.height = pH;
       p.vy = 0;
       p.grounded = true;
       p.y = state.groundY - p.height;
+      p.facing = 1;
       p.animState = 'idle';
       p.idleTimer = 0;
       p.frameIndex = 0;
       p.frameTimer = 0;
 
-      state.partner.animState = 'idle';
-      state.partner.idleTimer = 0;
-      state.partner.frameIndex = 0;
-      state.partner.frameTimer = 0;
+      const pt = state.partner;
+      pt.y = state.groundY - getCharacterHeight(state.partnerHero);
+      pt.animState = 'idle';
+      pt.idleTimer = 0;
+      pt.frameIndex = 0;
+      pt.frameTimer = 0;
 
       if (sceneIndex === 0 && !state.haveMet) {
-        p.x = Math.max(60, state.width * 0.12);
-        p.facing = 1;
-        state.partner.x = Math.min(state.width - 150, state.width * 0.56);
-        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
-        state.partner.facing = -1;
-      } else if (entrySide === 'right') {
-        p.x = state.width - 130;
-        p.facing = -1;
-        state.partner.x = p.x + 68;
-        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
-        state.partner.facing = -1;
+        pt.worldX = 560;
+        pt.facing = -1;
       } else {
-        p.x = 90;
-        p.facing = 1;
-        state.partner.x = p.x - 68;
-        state.partner.y = state.groundY - getCharacterHeight(state.partnerHero);
-        state.partner.facing = 1;
+        pt.worldX = state.worldScrollX + p.screenX - 68;
+        pt.facing = p.facing;
       }
 
       updateHud();
@@ -1165,9 +1050,6 @@
       document.getElementById('characterSelectModal').classList.remove('hidden');
     });
 
-    // ==========================================================================
-    // DOM & CANVAS
-    // ==========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -1199,29 +1081,24 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;
 
+      state.player.screenX = Math.max(40, Math.min(state.width * 0.28, state.width - 130));
+
       const pH = getCharacterHeight(state.selectedHero);
       const ptH = getCharacterHeight(state.partnerHero);
       state.player.height = pH;
       state.player.y = Math.min(state.player.y || (state.groundY - pH), state.groundY - pH);
       if (state.player.grounded) state.player.y = state.groundY - pH;
       state.partner.y = state.groundY - ptH;
-
-      if (state.currentScene === 0 && !state.haveMet) {
-        state.partner.x = Math.min(state.width - 150, state.width * 0.56);
-      }
     }
 
     window.addEventListener('resize', resizeCanvas);
 
-    // ==========================================================================
-    // DESENHO DOS CENÁRIOS
-    // ==========================================================================
     function pxRect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
 
-    function drawBarScene() {
+    function drawScrollingBarBackground() {
       const w = state.width;
       const h = state.height;
       const gy = state.groundY;
@@ -1231,24 +1108,26 @@
       if (barBgImage.loaded && barBgImage.img) {
         ctx.imageSmoothingEnabled = false;
         const img = barBgImage.img;
-        const baseScale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-        const scale = baseScale * BAR_ZOOM_OUT;
-        const dw = img.naturalWidth * scale;
-        const dh = img.naturalHeight * scale;
-        const dx = (w - dw) / 2;
-        const dy = Math.max(0, (h - dh) / 2);
-        ctx.drawImage(img, dx, dy, dw, dh);
+        const scale = h / img.naturalHeight;
+        const tileW = Math.max(1, img.naturalWidth * scale);
+        const offset = -((state.worldScrollX * 0.75) % tileW);
+        for (let x = offset - tileW; x < w + tileW; x += tileW) {
+          ctx.drawImage(img, x, 0, tileW, h);
+        }
       } else {
         pxRect(0, 0, w, gy, '#3b2316');
         pxRect(0, gy, w, h - gy, '#582f0e');
       }
 
       if (state.haveMet) {
-        drawExitArrow(w - 58, gy - 115, 'VIAGENS ▶');
+        const exitScreenX = 1280 - state.worldScrollX;
+        if (exitScreenX > -80 && exitScreenX < w + 80) {
+          drawExitArrow(exitScreenX, gy - 115, 'VIAGENS ▶');
+        }
       }
     }
 
-    function drawTravelScene() {
+    function drawScrollingTravelScene() {
       const w = state.width;
       const gy = state.groundY;
 
@@ -1260,25 +1139,29 @@
       ctx.fillRect(0, 0, w, gy);
 
       pxRect(w * 0.72 - 32, gy - 150, 64, 64, '#fff3b0');
-
       pxRect(0, gy - 75, w, 45, '#0096c7');
       pxRect(0, gy - 68, w, 8, '#48cae4');
 
-      [w * 0.16, w * 0.84].forEach((cx) => {
+      const spacing = 420;
+      const startTile = Math.floor(state.worldScrollX / spacing) - 1;
+      for (let i = startTile; i < startTile + 4; i++) {
+        const cx = i * spacing - state.worldScrollX + 120;
         pxRect(cx - 6, gy - 140, 12, 140, '#7f4f24');
         pxRect(cx - 46, gy - 152, 92, 16, '#588157');
         pxRect(cx - 32, gy - 166, 64, 16, '#8ac926');
-      });
+      }
 
-      drawMilestoneSign(w * 0.62, gy, 'MARCO 2', 'Viagens', state.visitedCheckpoints.has(1));
+      const signX = 880 - state.worldScrollX;
+      drawMilestoneSign(signX, gy, 'MARCO 2', 'Viagens', state.visitedCheckpoints.has(1));
 
       pxRect(0, gy - 30, w, state.height - gy + 30, '#f4d58d');
       pxRect(0, gy, w, 8, '#e9c46a');
 
-      drawExitArrow(w - 58, gy - 115, 'PEDIDO ▶');
+      const exitX = 1360 - state.worldScrollX;
+      if (exitX > -80 && exitX < w + 80) drawExitArrow(exitX, gy - 115, 'PEDIDO ▶');
     }
 
-    function drawProposalScene() {
+    function drawScrollingProposalScene() {
       const w = state.width;
       const gy = state.groundY;
 
@@ -1289,29 +1172,24 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, gy);
 
-      pxRect(w * 0.22, 46, 36, 36, '#fff3b0');
+      pxRect(w * 0.78, 46, 36, 36, '#fff3b0');
       for (let i = 0; i < 18; i++) {
-        const sx = ((i * 97) % (w - 40)) + 20;
+        const sx = ((i * 97 - state.worldScrollX * 0.2) % w + w) % w;
         const sy = 25 + ((i * 53) % (gy - 160));
-        if (Math.sin(state.time * 4 + i) > -0.3) {
-          pxRect(sx, sy, 4, 4, '#fff8eb');
-        }
+        if (Math.sin(state.time * 4 + i) > -0.3) pxRect(sx, sy, 4, 4, '#fff8eb');
       }
 
-      for (let x = 40; x < w - 40; x += 48) {
-        const sag = Math.sin((x / w) * Math.PI) * 28;
-        pxRect(x, 110 + sag, 6, 8, '#ffd166');
-      }
-
-      drawMilestoneSign(w * 0.64, gy, 'MARCO 3', 'O Pedido', state.visitedCheckpoints.has(2));
+      const signX = 900 - state.worldScrollX;
+      drawMilestoneSign(signX, gy, 'MARCO 3', 'O Pedido', state.visitedCheckpoints.has(2));
 
       pxRect(0, gy, w, 14, '#386641');
       pxRect(0, gy + 14, w, state.height - gy - 14, '#283618');
 
-      drawExitArrow(w - 58, gy - 115, 'ALTAR ▶');
+      const exitX = 1360 - state.worldScrollX;
+      if (exitX > -80 && exitX < w + 80) drawExitArrow(exitX, gy - 115, 'ALTAR ▶');
     }
 
-    function drawWeddingScene() {
+    function drawScrollingWeddingScene() {
       const w = state.width;
       const gy = state.groundY;
 
@@ -1325,9 +1203,7 @@
       pxRect(0, gy, w, 14, '#70a943');
       pxRect(0, gy + 14, w, state.height - gy - 14, '#6c584c');
 
-      const ax = w * 0.68;
-      pxRect(w * 0.22, gy - 2, ax - w * 0.22 + 70, 6, '#c9184a');
-
+      const ax = 980 - state.worldScrollX;
       pxRect(ax - 62, gy - 132, 12, 132, '#fff8eb');
       pxRect(ax + 50, gy - 132, 12, 132, '#fff8eb');
       pxRect(ax - 68, gy - 144, 136, 15, '#fff8eb');
@@ -1375,8 +1251,9 @@
       const list = state.sceneCollectibles[state.currentScene] || [];
       list.forEach((item) => {
         if (item.collected) return;
-        const sx = state.width * item.rx;
-        const bob = Math.sin(state.time * 4.5 + sx * 0.02) * 5;
+        const sx = item.worldX - state.worldScrollX;
+        if (sx < -40 || sx > state.width + 40) return;
+        const bob = Math.sin(state.time * 4.5 + item.worldX * 0.02) * 5;
         const sy = state.groundY + item.offsetY + bob;
 
         if (item.type === 'heart') {
@@ -1419,39 +1296,34 @@
       const globalFrame = anim.startFrame + (frameIndex % anim.frameCount);
       const col = globalFrame % anim.cols;
       const row = Math.floor(globalFrame / anim.cols);
-
       const scale = targetH / frameH;
       const dw = frameW * scale;
-      const dh = targetH;
       const footOffset = anim.footOffsetY || 0;
 
       ctx.save();
       ctx.translate(Math.round(x + w / 2), Math.round(y + targetH + footOffset));
       ctx.scale(facing, 1);
-      ctx.drawImage(
-        entry.canvas,
-        col * frameW, row * frameH, frameW, frameH,
-        -dw / 2, -dh, dw, dh
-      );
+      ctx.drawImage(entry.canvas, col * frameW, row * frameH, frameW, frameH, -dw / 2, -targetH, dw, targetH);
       ctx.restore();
     }
 
     function drawCharacters() {
       const p = state.player;
       const pt = state.partner;
+      const partnerScreenX = pt.worldX - state.worldScrollX;
 
-      drawSpriteCharacter(state.partnerHero, pt.x, pt.y, pt.facing, pt.animState, pt.frameIndex);
+      drawSpriteCharacter(state.partnerHero, partnerScreenX, pt.y, pt.facing, pt.animState, pt.frameIndex);
 
       if (state.currentScene === 0 && !state.haveMet) {
         const bob = Math.sin(state.time * 4) * 4;
-        pxRect(pt.x + 36, pt.y - 20 + bob, 16, 13, '#ff4d6d');
+        pxRect(partnerScreenX + 36, pt.y - 20 + bob, 16, 13, '#ff4d6d');
         ctx.fillStyle = '#fff8eb';
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('♥', pt.x + 44, pt.y - 10 + bob);
+        ctx.fillText('♥', partnerScreenX + 44, pt.y - 10 + bob);
       }
 
-      drawSpriteCharacter(state.selectedHero, p.x, p.y, p.facing, p.animState, p.frameIndex);
+      drawSpriteCharacter(state.selectedHero, p.screenX, p.y, p.facing, p.animState, p.frameIndex);
     }
 
     function drawParticlesAndTexts() {
@@ -1459,7 +1331,6 @@
         ctx.fillStyle = pt.color;
         ctx.fillRect(Math.round(pt.x), Math.round(pt.y), Math.round(pt.size), Math.round(pt.size));
       });
-
       state.floatingTexts.forEach((ft) => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
@@ -1473,16 +1344,12 @@
       });
     }
 
-    // ==========================================================================
-    // FÍSICA E ANIMAÇÃO
-    // ==========================================================================
     function spawnBurst(x, y, colors, count = 12) {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
         const speed = 55 + Math.random() * 110;
         state.particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 40,
           size: 4 + Math.floor(Math.random() * 5),
@@ -1523,11 +1390,7 @@
 
     function advanceAnimation(entity, heroKey, dt) {
       const anim = ANIMATIONS[heroKey][entity.animState] || ANIMATIONS[heroKey].idle;
-      if (anim.frameCount <= 1) {
-        entity.frameIndex = 0;
-        entity.frameTimer = 0;
-        return;
-      }
+      if (anim.frameCount <= 1) { entity.frameIndex = 0; entity.frameTimer = 0; return; }
       entity.frameTimer += dt;
       const step = 1 / (anim.fps || 10);
       while (entity.frameTimer >= step) {
@@ -1537,10 +1400,7 @@
     }
 
     function updateEntityIdlePose(entity, isStationaryOnGround, dt) {
-      if (!isStationaryOnGround) {
-        entity.idleTimer = 0;
-        return;
-      }
+      if (!isStationaryOnGround) { entity.idleTimer = 0; return; }
       entity.idleTimer += dt;
       if (state.celebrateTimer > 0 || entity.idleTimer >= IDLE_POSE_DELAY) {
         setEntityAnimState(entity, 'celebrate');
@@ -1551,23 +1411,13 @@
 
     function updatePhysics(dt) {
       state.time += dt;
-
-      if (state.celebrateTimer > 0) {
-        state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
-      }
+      if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
 
       state.particles = state.particles.filter((pt) => {
-        pt.life -= dt;
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 260 * dt;
-        return pt.life > 0;
+        pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; return pt.life > 0;
       });
-
       state.floatingTexts = state.floatingTexts.filter((ft) => {
-        ft.y += ft.vy * dt;
-        ft.alpha -= dt * 0.85;
-        return ft.alpha > 0;
+        ft.y += ft.vy * dt; ft.alpha -= dt * 0.85; return ft.alpha > 0;
       });
 
       if (state.isModalOpen) {
@@ -1584,101 +1434,78 @@
       const ptH = getCharacterHeight(state.partnerHero);
       p.height = pH;
 
-      let moveDir = 0;
+      let scrollDir = 0;
+      if (state.input.left) scrollDir -= 1;
+      if (state.input.right) scrollDir += 1;
+      if (scrollDir === 0 && state.input.pointerDragging) scrollDir = state.input.pointerDir;
 
-      if (state.input.left) moveDir -= 1;
-      if (state.input.right) moveDir += 1;
-
-      if (moveDir === 0 && state.input.pointerDragging && state.input.pointerTargetX !== null) {
-        const diff = state.input.pointerTargetX - (p.x + p.width / 2);
-        if (Math.abs(diff) > 14) moveDir = diff > 0 ? 1 : -1;
-      }
-
-      const isMoving = moveDir !== 0;
-      if (isMoving) {
+      const isScrolling = scrollDir !== 0;
+      if (isScrolling) {
         state.celebrateTimer = 0;
         p.idleTimer = 0;
-        p.facing = moveDir;
-        p.x += moveDir * p.speed * dt;
+        p.facing = scrollDir;
+        state.worldScrollX = Math.max(0, Math.min(WORLD_LENGTH, state.worldScrollX + scrollDir * p.scrollSpeed * dt));
       }
 
       p.vy += 1380 * dt;
       p.y += p.vy * dt;
       const floorY = state.groundY - pH;
-      if (p.y >= floorY) {
-        p.y = floorY;
-        p.vy = 0;
-        p.grounded = true;
-      }
+      if (p.y >= floorY) { p.y = floorY; p.vy = 0; p.grounded = true; }
+
+      const playerWorldX = state.worldScrollX + p.screenX;
 
       if (state.currentScene === 0 && !state.haveMet) {
-        p.x = Math.max(24, Math.min(pt.x - 52, p.x));
-        if (!p.grounded) {
-          setEntityAnimState(p, 'idle');
-        } else if (isMoving) {
-          setEntityAnimState(p, 'walk');
-        } else {
-          updateEntityIdlePose(p, true, dt);
-        }
+        if (!p.grounded) setEntityAnimState(p, 'idle');
+        else if (isScrolling) setEntityAnimState(p, 'walk');
+        else updateEntityIdlePose(p, true, dt);
 
         updateEntityIdlePose(pt, true, dt);
         pt.y = state.groundY - ptH;
         pt.facing = -1;
 
-        if (Math.abs(p.x - pt.x) <= 64) {
+        if (Math.abs(playerWorldX - pt.worldX) <= 72) {
           state.haveMet = true;
           stopInputs();
           triggerCelebrate(2.4);
-          spawnBurst((p.x + pt.x) / 2 + 40, p.y + 30, ['#ff4d6d', '#ffd166', '#fff8eb'], 20);
+          spawnBurst(p.screenX + 60, p.y + 30, ['#ff4d6d', '#ffd166', '#fff8eb'], 20);
           openCheckpointModal(0);
         }
       } else {
-        const followOffset = p.facing === 1 ? -68 : 68;
-        const targetPartnerX = p.x + followOffset;
-        const distPartner = targetPartnerX - pt.x;
-        let partnerMoving = false;
+        // Parceiro acompanha o jogador lado a lado no mundo em ambas as direções
+        const desiredPartnerWorldX = playerWorldX - p.facing * 68;
+        const diffX = desiredPartnerWorldX - pt.worldX;
+        let partnerMoving = isScrolling;
 
-        if (Math.abs(distPartner) > 3) {
-          const step = Math.sign(distPartner) * Math.min(Math.abs(distPartner), p.speed * dt);
-          pt.x += step;
+        if (Math.abs(diffX) > 2) {
+          const maxStep = (p.scrollSpeed + 180) * dt;
+          pt.worldX += Math.sign(diffX) * Math.min(Math.abs(diffX), maxStep);
           partnerMoving = true;
-          pt.idleTimer = 0;
-          pt.facing = distPartner > 0 ? 1 : -1;
         } else {
-          pt.x = targetPartnerX;
-          pt.facing = p.facing;
+          pt.worldX = desiredPartnerWorldX;
         }
+
+        pt.facing = p.facing;
         pt.y = state.groundY - ptH - (floorY - p.y);
+        pt.idleTimer = p.idleTimer;
 
-        if (!p.grounded) {
-          setEntityAnimState(p, 'idle');
-        } else if (isMoving) {
-          setEntityAnimState(p, 'walk');
-        } else {
-          updateEntityIdlePose(p, true, dt);
-        }
+        if (!p.grounded) setEntityAnimState(p, 'idle');
+        else if (isScrolling) setEntityAnimState(p, 'walk');
+        else updateEntityIdlePose(p, true, dt);
 
-        if (!p.grounded) {
-          setEntityAnimState(pt, 'idle');
-        } else if (partnerMoving) {
-          setEntityAnimState(pt, 'walk');
-        } else {
-          updateEntityIdlePose(pt, true, dt);
-        }
+        if (!p.grounded) setEntityAnimState(pt, 'idle');
+        else if (partnerMoving) setEntityAnimState(pt, 'walk');
+        else updateEntityIdlePose(pt, true, dt);
       }
 
       advanceAnimation(p, state.selectedHero, dt);
       advanceAnimation(pt, state.partnerHero, dt);
 
-      const pCenterX = p.x + p.width / 2;
       const pCenterY = p.y + pH / 2;
-      const currentItems = state.sceneCollectibles[state.currentScene] || [];
-
-      currentItems.forEach((item) => {
+      (state.sceneCollectibles[state.currentScene] || []).forEach((item) => {
         if (item.collected) return;
-        const ix = state.width * item.rx;
+        const ix = item.worldX - state.worldScrollX;
         const iy = state.groundY + item.offsetY;
-        if (Math.hypot(pCenterX - ix, pCenterY - iy) < 52) {
+        if (Math.hypot((p.screenX + p.width / 2) - ix, pCenterY - iy) < 54) {
           item.collected = true;
           if (item.type === 'heart') {
             state.heartsCollected += 1;
@@ -1696,34 +1523,20 @@
         }
       });
 
-      if (state.currentScene === 1 && !state.visitedCheckpoints.has(1)) {
-        if (Math.abs(pCenterX - state.width * 0.62) < 48) {
-          stopInputs();
-          triggerCelebrate(2.0);
-          openCheckpointModal(1);
-        }
-      } else if (state.currentScene === 2 && !state.visitedCheckpoints.has(2)) {
-        if (Math.abs(pCenterX - state.width * 0.64) < 48) {
-          stopInputs();
-          triggerCelebrate(2.0);
-          openCheckpointModal(2);
-        }
-      } else if (state.currentScene === 3 && !state.chestOpened) {
-        if (Math.abs(pCenterX - (state.width * 0.68 + 40)) < 60) {
-          stopInputs();
-          triggerCelebrate(3.2);
-          openAltarModal();
-        }
+      if (state.currentScene === 1 && !state.visitedCheckpoints.has(1) && Math.abs(playerWorldX - 880) < 50) {
+        stopInputs(); triggerCelebrate(2.0); openCheckpointModal(1);
+      } else if (state.currentScene === 2 && !state.visitedCheckpoints.has(2) && Math.abs(playerWorldX - 900) < 50) {
+        stopInputs(); triggerCelebrate(2.0); openCheckpointModal(2);
+      } else if (state.currentScene === 3 && !state.chestOpened && Math.abs(playerWorldX - 1020) < 60) {
+        stopInputs(); triggerCelebrate(3.2); openAltarModal();
       }
 
-      if (state.haveMet && p.x > state.width - 64 && state.currentScene < SCENES.length - 1) {
+      if (state.haveMet && state.worldScrollX >= WORLD_LENGTH - 40 && state.currentScene < SCENES.length - 1) {
         RetroAudio.sceneChange();
-        setupScene(state.currentScene + 1, 'left');
-      } else if (p.x < 24 && state.currentScene > 0) {
+        setupScene(state.currentScene + 1, 0);
+      } else if (state.worldScrollX <= 0 && scrollDir < 0 && state.currentScene > 0) {
         RetroAudio.sceneChange();
-        setupScene(state.currentScene - 1, 'right');
-      } else {
-        p.x = Math.max(24, Math.min(state.width - 64, p.x));
+        setupScene(state.currentScene - 1, WORLD_LENGTH - 80);
       }
 
       updateHud();
@@ -1733,6 +1546,7 @@
       state.input.left = false;
       state.input.right = false;
       state.input.pointerDragging = false;
+      state.input.pointerDir = 0;
     }
 
     function updateHud() {
@@ -1749,23 +1563,18 @@
       hudRings.textContent = String(state.ringsCollected);
       hudEventDate.textContent = config.eventDate;
 
-      if (state.currentScene === 0 && !state.haveMet) {
-        floatingHint.textContent = scene.hintSolo;
-      } else {
-        floatingHint.textContent = scene.hintTogether;
-      }
+      floatingHint.textContent = (state.currentScene === 0 && !state.haveMet) ? scene.hintSolo : scene.hintTogether;
 
-      const sceneProgress = ((state.currentScene + state.player.x / Math.max(1, state.width)) / SCENES.length) * 100;
+      const sceneProgress = ((state.currentScene + state.worldScrollX / WORLD_LENGTH) / SCENES.length) * 100;
       progressBarFill.style.width = `${Math.max(6, Math.min(100, Math.round(sceneProgress)))}%`;
     }
 
     function render() {
       ctx.clearRect(0, 0, state.width, state.height);
-
-      if (state.currentScene === 0) drawBarScene();
-      else if (state.currentScene === 1) drawTravelScene();
-      else if (state.currentScene === 2) drawProposalScene();
-      else drawWeddingScene();
+      if (state.currentScene === 0) drawScrollingBarBackground();
+      else if (state.currentScene === 1) drawScrollingTravelScene();
+      else if (state.currentScene === 2) drawScrollingProposalScene();
+      else drawScrollingWeddingScene();
 
       drawCollectibles();
       drawCharacters();
@@ -1776,19 +1585,14 @@
       if (!gameLoop.lastTime) gameLoop.lastTime = timestamp;
       const dt = Math.min(0.05, Math.max(0.001, (timestamp - gameLoop.lastTime) / 1000));
       gameLoop.lastTime = timestamp;
-
       updatePhysics(dt);
       render();
       requestAnimationFrame(gameLoop);
     }
 
-    // ==========================================================================
-    // MODAIS E CONTROLES
-    // ==========================================================================
     function openCheckpointModal(cpIndex) {
       const cfgItem = config.checkpoints[cpIndex];
       if (!cfgItem) return;
-
       state.isModalOpen = true;
       state.visitedCheckpoints.add(cpIndex);
       RetroAudio.openBalloon();
@@ -1805,26 +1609,17 @@
       if (cfgItem.photoUrl && cfgItem.photoUrl.trim() !== '') {
         frame.innerHTML = `<img src="${escapeHtml(cfgItem.photoUrl.trim())}" alt="${escapeHtml(cfgItem.title)}" class="w-full h-full object-cover" />`;
       } else {
-        frame.innerHTML = `
-          <div class="flex flex-col items-center justify-center p-2 text-center select-none">
-            <div class="text-2xl sm:text-3xl tracking-wider mb-1">${escapeHtml(cfgItem.emojiScene || '💑✨')}</div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#5c4230]">Janino &amp; Hellem</span>
-          </div>
-        `;
+        frame.innerHTML = `<div class="flex flex-col items-center justify-center p-2 text-center select-none"><div class="text-2xl sm:text-3xl tracking-wider mb-1">${escapeHtml(cfgItem.emojiScene || '💑✨')}</div><span class="text-[10px] font-bold uppercase tracking-wider text-[#5c4230]">Janino &amp; Hellem</span></div>`;
       }
 
-      document.getElementById('btnEditThisCheckpoint').onclick = () => {
-        closeCheckpointModal();
-        openCustomizeModal();
-      };
-
+      document.getElementById('btnEditThisCheckpoint').onclick = () => { closeCheckpointModal(); openCustomizeModal(); };
       document.getElementById('checkpointModal').classList.remove('hidden');
     }
 
     function closeCheckpointModal() {
       document.getElementById('checkpointModal').classList.add('hidden');
       state.isModalOpen = false;
-      state.player.x = Math.min(state.width - 110, state.player.x + 30);
+      state.worldScrollX = Math.min(WORLD_LENGTH, state.worldScrollX + 35);
     }
 
     function openAltarModal() {
@@ -1833,18 +1628,16 @@
       if (!state.chestOpened) {
         state.chestOpened = true;
         RetroAudio.altarFanfare();
-        spawnBurst(state.width * 0.68 + 96, state.groundY - 25, ['#ffd166', '#ff758f', '#8ac926', '#fff8eb'], 26);
-        addFloatingText(state.width * 0.68 + 96, state.groundY - 75, 'CONVITE ABERTO!', '#ffd166');
+        spawnBurst(state.width * 0.65, state.groundY - 40, ['#ffd166', '#ff758f', '#8ac926', '#fff8eb'], 26);
+        addFloatingText(state.width * 0.65, state.groundY - 90, 'CONVITE ABERTO!', '#ffd166');
       } else {
         RetroAudio.blip();
       }
-
       document.getElementById('altarDateDisplay').textContent = config.eventDate;
       document.getElementById('altarVenueDisplay').textContent = config.eventVenue;
       document.getElementById('infoDrawerBox').classList.add('hidden');
       btnReopenAltar.classList.remove('hidden');
       btnReopenAltar.classList.add('flex');
-
       document.getElementById('altarModal').classList.remove('hidden');
     }
 
@@ -1854,17 +1647,8 @@
     }
 
     function bindHoldButton(btn, keyName) {
-      const start = (e) => {
-        e.preventDefault();
-        state.input[keyName] = true;
-        btn.classList.add('is-pressed');
-        RetroAudio.blip();
-      };
-      const end = (e) => {
-        e.preventDefault();
-        state.input[keyName] = false;
-        btn.classList.remove('is-pressed');
-      };
+      const start = (e) => { e.preventDefault(); state.input[keyName] = true; btn.classList.add('is-pressed'); RetroAudio.blip(); };
+      const end = (e) => { e.preventDefault(); state.input[keyName] = false; btn.classList.remove('is-pressed'); };
       btn.addEventListener('pointerdown', start);
       btn.addEventListener('pointerup', end);
       btn.addEventListener('pointerleave', end);
@@ -1878,11 +1662,8 @@
     btnAction.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       btnAction.classList.add('is-pressed');
-      if (!state.isModalOpen && state.currentScene === 3 && state.chestOpened) {
-        openAltarModal();
-      } else {
-        triggerJump();
-      }
+      if (!state.isModalOpen && state.currentScene === 3 && state.chestOpened) openAltarModal();
+      else triggerJump();
     });
     btnAction.addEventListener('pointerup', () => btnAction.classList.remove('is-pressed'));
     btnAction.addEventListener('pointerleave', () => btnAction.classList.remove('is-pressed'));
@@ -1891,12 +1672,8 @@
       if (state.isModalOpen) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = true;
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = true;
-      else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-        e.preventDefault();
-        triggerJump();
-      }
+      else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); triggerJump(); }
     });
-
     window.addEventListener('keyup', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = false;
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = false;
@@ -1906,19 +1683,9 @@
       if (state.isModalOpen) return;
       const rect = canvas.getBoundingClientRect();
       state.input.pointerDragging = true;
-      state.input.pointerTargetX = e.clientX - rect.left;
+      state.input.pointerDir = (e.clientX - rect.left) >= rect.width * 0.5 ? 1 : -1;
     });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (!state.input.pointerDragging || state.isModalOpen) return;
-      const rect = canvas.getBoundingClientRect();
-      state.input.pointerTargetX = e.clientX - rect.left;
-    });
-
-    window.addEventListener('pointerup', () => {
-      state.input.pointerDragging = false;
-      state.input.pointerTargetX = null;
-    });
+    window.addEventListener('pointerup', () => { state.input.pointerDragging = false; state.input.pointerDir = 0; });
 
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
       const active = RetroAudio.toggle();
@@ -1937,15 +1704,9 @@
       document.getElementById('infoDrawerTitle').textContent = '📍 Localização & Como Chegar';
       document.getElementById('infoDrawerBody').textContent = `Local previsto: ${config.eventVenue} • Data: ${config.eventDate}.`;
       const query = encodeURIComponent(config.eventVenue);
-      document.getElementById('infoDrawerExtra').innerHTML = `
-        <div class="flex flex-wrap gap-2 pt-1">
-          <a href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Google Maps ↗</a>
-          <a href="https://waze.com/ul?q=${query}&navigate=yes" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Waze ↗</a>
-        </div>
-      `;
+      document.getElementById('infoDrawerExtra').innerHTML = `<div class="flex flex-wrap gap-2 pt-1"><a href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Google Maps ↗</a><a href="https://waze.com/ul?q=${query}&navigate=yes" target="_blank" rel="noopener noreferrer" class="pixel-btn bg-[#fff8eb] text-[#2c1e16] rounded-lg px-3 py-1.5 text-xs font-bold no-underline">Abrir no Waze ↗</a></div>`;
       infoDrawerBox.classList.remove('hidden');
     });
-
     document.getElementById('btnOpenGiftInfo').addEventListener('click', () => {
       RetroAudio.blip();
       document.getElementById('infoDrawerTitle').textContent = '🎁 Lista de Presentes';
@@ -1953,7 +1714,6 @@
       document.getElementById('infoDrawerExtra').innerHTML = '';
       infoDrawerBox.classList.remove('hidden');
     });
-
     document.getElementById('btnHideInfoDrawer').addEventListener('click', () => infoDrawerBox.classList.add('hidden'));
 
     let lastWhatsappText = '';
@@ -1963,7 +1723,6 @@
       const count = document.getElementById('guestCount').value;
       const msg = document.getElementById('guestMessage').value.trim();
       if (!name) return;
-
       RetroAudio.altarFanfare();
       const summaryLines = [
         '💍 Confirmação de Presença — Casamento Janino & Hellem',
@@ -1971,17 +1730,12 @@
         `Quantidade: ${count}`,
         msg ? `Recado: "${msg}"` : null
       ].filter(Boolean).join('\n');
-
       lastWhatsappText = summaryLines;
       document.getElementById('rsvpConfirmationTitle').textContent = `Que alegria, ${name}! Sua confirmação foi preparada.`;
       document.getElementById('rsvpSummaryPreview').textContent = summaryLines;
-
       const cleanPhone = (config.whatsappNumber || '').replace(/\D/g, '');
       const encodedText = encodeURIComponent(summaryLines);
-      document.getElementById('btnOpenWhatsapp').href = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
-        : `https://wa.me/?text=${encodedText}`;
-
+      document.getElementById('btnOpenWhatsapp').href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
       document.getElementById('copyBtnText').textContent = 'Copiar resumo para WhatsApp';
       document.getElementById('rsvpFeedbackBox').classList.remove('hidden');
     });
@@ -1999,81 +1753,51 @@
       document.getElementById('cfgWhatsapp').value = config.whatsappNumber;
       document.getElementById('cfgEventVenue').value = config.eventVenue;
       document.getElementById('cfgGiftInfo').value = config.giftInfo;
-
       document.getElementById('checkpointEditorList').innerHTML = config.checkpoints.map((cp, idx) => `
         <div class="bg-[#f7ead4] border-2 border-[#2c1e16] rounded-xl p-3.5 space-y-2.5">
           <div class="font-pixel text-[10px] text-[#7a4b2a]">CENÁRIO / MARCO ${idx + 1}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold mb-1">Título</label>
-              <input data-cp-idx="${idx}" data-field="title" type="text" value="${escapeHtml(cp.title)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Legenda / Data</label>
-              <input data-cp-idx="${idx}" data-field="dateCaption" type="text" value="${escapeHtml(cp.dateCaption)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
-            </div>
+            <div><label class="block text-xs font-bold mb-1">Título</label><input data-cp-idx="${idx}" data-field="title" type="text" value="${escapeHtml(cp.title)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-xs font-bold mb-1">Legenda / Data</label><input data-cp-idx="${idx}" data-field="dateCaption" type="text" value="${escapeHtml(cp.dateCaption)}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" /></div>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Texto da Memória</label>
-            <textarea data-cp-idx="${idx}" data-field="story" rows="2" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5">${escapeHtml(cp.story)}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">URL de Foto do Casal (opcional)</label>
-            <input data-cp-idx="${idx}" data-field="photoUrl" type="text" placeholder="https://..." value="${escapeHtml(cp.photoUrl || '')}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" />
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Texto da Memória</label><textarea data-cp-idx="${idx}" data-field="story" rows="2" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5">${escapeHtml(cp.story)}</textarea></div>
+          <div><label class="block text-xs font-bold mb-1">URL de Foto do Casal (opcional)</label><input data-cp-idx="${idx}" data-field="photoUrl" type="text" placeholder="https://..." value="${escapeHtml(cp.photoUrl || '')}" class="w-full rounded-lg border-2 border-[#2c1e16] bg-white px-2.5 py-1.5" /></div>
         </div>
       `).join('');
-
       document.getElementById('customizeModal').classList.remove('hidden');
     }
 
-    function closeCustomizeModal() {
-      document.getElementById('customizeModal').classList.add('hidden');
-      state.isModalOpen = false;
-    }
-
+    function closeCustomizeModal() { document.getElementById('customizeModal').classList.add('hidden'); state.isModalOpen = false; }
     document.getElementById('btnOpenCustomize').addEventListener('click', openCustomizeModal);
     document.getElementById('btnCloseCustomize').addEventListener('click', closeCustomizeModal);
-
     document.getElementById('btnSaveCustomize').addEventListener('click', () => {
       config.eventDate = document.getElementById('cfgEventDate').value.trim() || DEFAULT_CONFIG.eventDate;
       config.whatsappNumber = document.getElementById('cfgWhatsapp').value.trim();
       config.eventVenue = document.getElementById('cfgEventVenue').value.trim() || DEFAULT_CONFIG.eventVenue;
       config.giftInfo = document.getElementById('cfgGiftInfo').value.trim() || DEFAULT_CONFIG.giftInfo;
-
       document.querySelectorAll('#checkpointEditorList [data-cp-idx]').forEach((el) => {
         const idx = Number(el.getAttribute('data-cp-idx'));
         const field = el.getAttribute('data-field');
         if (config.checkpoints[idx] && field) config.checkpoints[idx][field] = el.value;
       });
-
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (err) {}
-      updateHud();
-      RetroAudio.collectRing();
-      closeCustomizeModal();
+      updateHud(); RetroAudio.collectRing(); closeCustomizeModal();
     });
-
     document.getElementById('btnResetDefaults').addEventListener('click', () => {
       config = cloneDefaultConfig();
       try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-      updateHud();
-      openCustomizeModal();
+      updateHud(); openCustomizeModal();
     });
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     window.addEventListener('load', () => {
       preloadAllSprites();
       buildSceneCollectibles();
       resizeCanvas();
-      setupScene(0, 'start');
+      setupScene(0, 0);
       drawPreviewsInModal();
       requestAnimationFrame(gameLoop);
     });
