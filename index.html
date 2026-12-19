@@ -115,7 +115,7 @@
     <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
       <div class="bg-[#3d291e] border-2 border-[#7a5842] rounded-lg px-2.5 py-1 flex items-center gap-2">
         <span class="font-pixel text-[9px] sm:text-[10px] text-[#ffe5a3]" id="hudCheckpoint">
-          CENA: 1/4
+          CENA: 1/5
         </span>
       </div>
 
@@ -241,7 +241,7 @@
           </div>
 
           <div class="bg-[#f7ead4] border-2 border-[#d4b483] rounded-xl p-3 text-center text-xs text-[#5c4230]">
-            🍻 <strong>Encontro no Bar</strong> ➔ 🏡 <strong>Reforma do Apê</strong> ➔ 💍 <strong>O Pedido</strong> ➔ 💒 <strong>Casamento &amp; RSVP</strong>
+            🍻 <strong>Encontro no Bar</strong> ➔ 🏡 <strong>Reforma do Apê</strong> ➔ 🔧 <strong>Oficina do Chevette</strong> ➔ 💍 <strong>O Pedido</strong> ➔ 💒 <strong>Altar &amp; RSVP</strong>
           </div>
         </div>
       </div>
@@ -646,7 +646,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'janino_hellem_retro_invite_v7';
+    const STORAGE_KEY = 'janino_hellem_retro_invite_v8';
 
     const DEFAULT_CONFIG = {
       eventDate: '17 de Outubro de 2026 • 16h30',
@@ -678,7 +678,18 @@
         },
         {
           id: 3,
-          badge: 'CENÁRIO 3 • MARCO 3',
+          badge: 'CENÁRIO 3 • VIA DE MÃO DUPLA',
+          title: 'A Oficina do Chevette 1981',
+          dateCaption: 'Duas forças construindo sonhos',
+          story: 'Porque o apoio e a construção de sonhos são sempre uma via de mão dupla: assim como estivemos juntos no seu apê, você entrou de cabeça no sonho de reformar o carro da minha infância. Um sempre construindo e ajudando no sonho do outro — duas forças se somando.',
+          funNote: 'Entre peças, ferramentas e projetos, cada parafuso apertado fortalece a nossa parceria!',
+          photoUrl: '',
+          themeColor: '#caf0f8',
+          emojiScene: '🔧🚗💙'
+        },
+        {
+          id: 4,
+          badge: 'CENÁRIO 4 • MARCO 4',
           title: 'O Pedido Sob as Estrelas',
           dateCaption: 'Sob as estrelas: "Sim!"',
           story: 'Sob o céu estrelado, o coração acelerou, veio a pergunta mais importante e o "sim" abriu as portas para o grande dia que vamos celebrar com vocês.',
@@ -709,7 +720,7 @@
         return {
           ...base,
           ...parsed,
-          checkpoints: Array.isArray(parsed.checkpoints) && parsed.checkpoints.length === 3
+          checkpoints: Array.isArray(parsed.checkpoints) && parsed.checkpoints.length === 4
             ? parsed.checkpoints.map((cp, idx) => ({ ...base.checkpoints[idx], ...cp }))
             : base.checkpoints
         };
@@ -740,6 +751,7 @@
     const spriteCache = new Map();
     const barBgImage = { img: null, loaded: false };
     const renoBgImage = { img: null, loaded: false };
+    const garageBgImage = { img: null, loaded: false };
 
     function preloadBarBackground() {
       if (!barBgImage.img) {
@@ -761,6 +773,16 @@
           }
         };
         img2.src = 'assets/ap_reforma_cenario.png';
+      }
+      if (!garageBgImage.img) {
+        const img3 = new Image();
+        img3.onload = () => {
+          if (img3.naturalWidth > 0 && img3.naturalHeight > 0) {
+            garageBgImage.img = img3;
+            garageBgImage.loaded = true;
+          }
+        };
+        img3.src = 'assets/oficina-cenario.png';
       }
     }
 
@@ -960,7 +982,8 @@
     const SCENES = [
       { id: 'bar', name: 'Cenário 1: O Encontro no Bar', hintSolo: 'Segure ▶ para o bar rolar até seu par!', hintTogether: 'Vocês se encontraram! Sigam juntos ▶ até a saída do bar' },
       { id: 'reforma', name: 'Cenário 2: Um Apoiando o Outro', hintTogether: 'Sigam juntos ▶ pela reforma do apê até o Marco 2!' },
-      { id: 'pedido', name: 'Cenário 3: O Pedido Sob as Estrelas', hintTogether: 'Sigam juntos ▶ até o Marco 3!' },
+      { id: 'oficina', name: 'Cenário 3: A Oficina do Chevette', hintTogether: 'Duas forças construindo sonhos! Sigam juntos ▶ até o Marco 3!' },
+      { id: 'pedido', name: 'Cenário 4: O Pedido Sob as Estrelas', hintTogether: 'Sigam juntos ▶ até o Marco 4!' },
       { id: 'casamento', name: 'Cenário Final: O Altar do Casamento', hintTogether: 'Sigam juntos ▶ até o arco floral para abrir o convite & RSVP!' }
     ];
 
@@ -981,7 +1004,7 @@
       heartsCollected: 0,
       ringsCollected: 0,
       visitedCheckpoints: new Set(),
-      sceneCollectibles: [[], [], [], []],
+      sceneCollectibles: [[], [], [], [], []],
       player: {
         screenX: 140,
         y: 0,
@@ -1032,6 +1055,11 @@
           { type: 'heart', worldX: 340, offsetY: -75, collected: false },
           { type: 'ring',  worldX: 660, offsetY: -110, collected: false },
           { type: 'heart', worldX: 1120, offsetY: -75, collected: false }
+        ],
+        [
+          { type: 'ring',  worldX: 360, offsetY: -80, collected: false },
+          { type: 'heart', worldX: 680, offsetY: -110, collected: false },
+          { type: 'ring',  worldX: 1140, offsetY: -80, collected: false }
         ],
         [
           { type: 'ring',  worldX: 360, offsetY: -85, collected: false },
@@ -1132,7 +1160,7 @@
 
       state.width = rect.width;
       state.height = rect.height;
-      const groundRatio = (state.currentScene === 0 || state.currentScene === 1) ? 0.87 : 0.83;
+      const groundRatio = (state.currentScene === 0 || state.currentScene === 1 || state.currentScene === 2) ? 0.87 : 0.83;
       state.groundY = Math.max(230, Math.floor(rect.height * groundRatio));
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1215,6 +1243,34 @@
       drawMilestoneSign(signX, gy, 'MARCO 2', 'Reforma do Apê', state.visitedCheckpoints.has(1));
 
       const exitX = 1360 - state.worldScrollX;
+      if (exitX > -80 && exitX < w + 80) drawExitArrow(exitX, gy - 115, 'OFICINA ▶');
+    }
+
+    function drawScrollingGarageScene() {
+      const w = state.width;
+      const h = state.height;
+      const gy = state.groundY;
+
+      pxRect(0, 0, w, h, '#1b1412');
+
+      if (garageBgImage.loaded && garageBgImage.img) {
+        ctx.imageSmoothingEnabled = false;
+        const img = garageBgImage.img;
+        const scale = h / img.naturalHeight;
+        const tileW = Math.max(1, img.naturalWidth * scale);
+        const offset = -((state.worldScrollX * 0.75) % tileW);
+        for (let x = offset - tileW; x < w + tileW; x += tileW) {
+          ctx.drawImage(img, x, 0, tileW, h);
+        }
+      } else {
+        pxRect(0, 0, w, gy, '#2b2220');
+        pxRect(0, gy, w, h - gy, '#3d3533');
+      }
+
+      const signX = 890 - state.worldScrollX;
+      drawMilestoneSign(signX, gy, 'MARCO 3', 'Oficina 1981', state.visitedCheckpoints.has(2));
+
+      const exitX = 1360 - state.worldScrollX;
       if (exitX > -80 && exitX < w + 80) drawExitArrow(exitX, gy - 115, 'PEDIDO ▶');
     }
 
@@ -1237,7 +1293,7 @@
       }
 
       const signX = 900 - state.worldScrollX;
-      drawMilestoneSign(signX, gy, 'MARCO 3', 'O Pedido', state.visitedCheckpoints.has(2));
+      drawMilestoneSign(signX, gy, 'MARCO 4', 'O Pedido', state.visitedCheckpoints.has(3));
 
       pxRect(0, gy, w, 14, '#386641');
       pxRect(0, gy + 14, w, state.height - gy - 14, '#283618');
@@ -1581,9 +1637,11 @@
 
       if (state.currentScene === 1 && !state.visitedCheckpoints.has(1) && Math.abs(playerWorldX - 880) < 50) {
         stopInputs(); triggerCelebrate(2.0); openCheckpointModal(1);
-      } else if (state.currentScene === 2 && !state.visitedCheckpoints.has(2) && Math.abs(playerWorldX - 900) < 50) {
+      } else if (state.currentScene === 2 && !state.visitedCheckpoints.has(2) && Math.abs(playerWorldX - 890) < 50) {
         stopInputs(); triggerCelebrate(2.0); openCheckpointModal(2);
-      } else if (state.currentScene === 3 && !state.chestOpened && Math.abs(playerWorldX - 1020) < 60) {
+      } else if (state.currentScene === 3 && !state.visitedCheckpoints.has(3) && Math.abs(playerWorldX - 900) < 50) {
+        stopInputs(); triggerCelebrate(2.0); openCheckpointModal(3);
+      } else if (state.currentScene === 4 && !state.chestOpened && Math.abs(playerWorldX - 1020) < 60) {
         stopInputs(); triggerCelebrate(3.2); openAltarModal();
       }
 
@@ -1638,7 +1696,8 @@
       ctx.clearRect(0, 0, state.width, state.height);
       if (state.currentScene === 0) drawScrollingBarBackground();
       else if (state.currentScene === 1) drawScrollingTravelScene();
-      else if (state.currentScene === 2) drawScrollingProposalScene();
+      else if (state.currentScene === 2) drawScrollingGarageScene();
+      else if (state.currentScene === 3) drawScrollingProposalScene();
       else drawScrollingWeddingScene();
 
       drawCollectibles();
@@ -1674,13 +1733,21 @@
         {
           badge: 'TRANSIÇÃO • CENÁRIO 2 ➔ 3',
           speaker: 'HELLEM',
-          avatar: '🛠️',
-          text: 'Com o apê ganhando cara de lar e a parceria firmada, o próximo passo já estava escrito sob as estrelas.'
+          avatar: '🔧',
+          text: 'E porque o apoio e a construção de sonhos são uma via de mão dupla, agora era a vez de mergulhar no seu sonho: reformar o carro da sua infância!'
         }
       ],
       '2->3': [
         {
-          badge: 'TRANSIÇÃO • CENÁRIO 3 ➔ ALTAR',
+          badge: 'TRANSIÇÃO • CENÁRIO 3 ➔ 4',
+          speaker: 'JANINO & HELLEM',
+          avatar: '💙',
+          text: 'Duas forças sempre se ajudando, um construindo o sonho do outro. Com tanta parceria assim, o próximo passo já estava escrito sob as estrelas.'
+        }
+      ],
+      '3->4': [
+        {
+          badge: 'TRANSIÇÃO • CENÁRIO 4 ➔ ALTAR',
           speaker: 'JANINO & HELLEM',
           avatar: '💍',
           text: 'Do "sim" sob o céu estrelado até o altar: agora falta só celebrar esse grande dia com quem amamos.'
@@ -1816,7 +1883,7 @@
     btnAction.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       btnAction.classList.add('is-pressed');
-      if (!state.isModalOpen && state.currentScene === 3 && state.chestOpened) openAltarModal();
+      if (!state.isModalOpen && state.currentScene === 4 && state.chestOpened) openAltarModal();
       else triggerJump();
     });
     btnAction.addEventListener('pointerup', () => btnAction.classList.remove('is-pressed'));
